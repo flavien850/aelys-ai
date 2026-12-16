@@ -1,981 +1,201 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Aelys AI — Assistant multi-rôles</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131e">
+<meta name="description" content="Aelys AI — espace personnel pour discuter avec plusieurs intelligences artificielles, analyser et créer.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Aelys AI — Votre espace IA</title>
 <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --bg:#f7f8fc;--panel:#fff;--ink:#202638;--muted:#778096;--line:#e8eaf1;
-  --accent:#6658e8;--accent2:#5143d0;--soft:#f0efff;--sidebar:#171a2b;
-  --sidebar2:#22263a;--shadow:0 10px 30px rgba(28,32,55,.07);--radius:16px;
+:root{color-scheme:dark;--bg:#0e111a;--panel:#151a27;--panel2:#1b2232;--panel3:#222b3d;--ink:#f2f4fb;--muted:#99a3b8;--line:#2b3448;--accent:#9a8cff;--accent2:#7464ee;--teal:#6dd6c2;--danger:#ff8f9b;--shadow:0 18px 50px #0005;--r:18px;--navw:250px;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 70% -15%,#272448 0,transparent 38%),var(--bg);color:var(--ink);overflow:hidden}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:var(--teal)}
+.app{height:100dvh;display:grid;grid-template-columns:var(--navw) minmax(0,1fr);grid-template-rows:1fr;min-width:0}.sidebar{background:#10141fdd;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px 16px;min-height:0;backdrop-filter:blur(16px)}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 24px}.brand-mark{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#b3a8ff,#6756de);color:#17152d;font-size:23px;font-weight:900;box-shadow:0 8px 24px #7869ff55}.brand-name{font-weight:800;letter-spacing:-.4px;font-size:16px}.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}.new-chat{width:100%;padding:12px 14px;border:1px solid #6258a7;background:linear-gradient(120deg,#8677f8,#6559d5);color:white;border-radius:13px;font-weight:750;text-align:left;box-shadow:0 8px 20px #5544bb33}.nav-label{padding:23px 10px 9px;color:#7f8ba5;font-weight:800;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}.side-nav{display:grid;gap:5px}.side-nav button,.side-tools button{border:0;background:transparent;color:#b9c1d3;text-align:left;border-radius:11px;padding:10px 12px;font-size:13px;display:flex;align-items:center;gap:11px}.side-nav button:hover,.side-nav button.active,.side-tools button:hover{background:#242b3d;color:#fff}.nav-ico{width:20px;text-align:center;font-size:16px}.history-head{display:flex;align-items:center;justify-content:space-between}.history-search{width:100%;border:1px solid var(--line);background:#151b29;color:var(--ink);border-radius:10px;padding:9px 10px;font-size:12px;outline:none}.chat-list{overflow:auto;min-height:0;flex:1;padding:8px 0}.chat-item{display:flex;align-items:center;gap:6px;padding:9px 9px;border-radius:10px;color:#b8c0d0;font-size:12px;cursor:pointer}.chat-item:hover,.chat-item.active{background:#242b3c;color:#fff}.chat-item .chat-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-delete{border:0;background:transparent;color:#8f9ab0;padding:4px 6px;border-radius:6px}.chat-delete:hover{background:#45303d;color:white}.side-bottom{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:5px}.side-tools button{font-size:12px;padding:8px 10px}
+.main{min-width:0;min-height:0;display:flex;flex-direction:column}.topbar{height:66px;flex:0 0 66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#111522a6;backdrop-filter:blur(16px)}.top-title{font-size:15px;font-weight:750}.top-right{display:flex;align-items:center;gap:10px}.connection{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#68748b}.dot.ok{background:var(--teal);box-shadow:0 0 12px #6dd6c277}.avatar{height:34px;width:34px;border-radius:50%;display:grid;place-items:center;background:#282c46;color:#d9d4ff;font-size:13px;font-weight:800}
+.view{display:none;min-height:0;flex:1;overflow:auto;padding:26px clamp(14px,3vw,42px) calc(26px + var(--safe-bottom))}.view.active{display:flex;flex-direction:column}.view-wrap{width:100%;max-width:1120px;margin:0 auto;min-height:0;display:flex;flex-direction:column;flex:1}.view-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);font-weight:850;margin-bottom:6px}.view-heading h1{font-size:24px;letter-spacing:-.7px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.select,.field,.textarea{background:#171e2c;color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none;min-width:0}.select:focus,.field:focus,.textarea:focus{border-color:#8d82ea;box-shadow:0 0 0 3px #8e82ea1c}.btn{border:1px solid var(--line);background:#1b2232;color:#dce1ed;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:700}.btn:hover{border-color:#8175db;background:#252b40}.btn.primary{border:0;background:linear-gradient(120deg,#9789ff,#6e5fe0);color:white}.btn.ghost{background:transparent}.btn.danger{color:var(--danger)}.btn.small{padding:7px 10px}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#1a2030;color:#aab4c8;padding:6px 10px;border-radius:999px;font-size:11px}.card{background:linear-gradient(145deg,#171e2c,#141a27);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 8px 24px #0002}.card h2,.card h3{margin:0 0 9px;font-size:15px}.card p{color:var(--muted);font-size:12px;line-height:1.55}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row>*{min-width:0}.stack{display:grid;gap:12px}.hint{font-size:11px;color:var(--muted);line-height:1.5}.hide{display:none!important}
+/* Chat */
+.chat-view{padding-bottom:18px}.chat-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.chat-name{font-size:14px;font-weight:800;flex:1;min-width:130px}.mode-switch{display:flex;background:#171d2b;padding:4px;border:1px solid var(--line);border-radius:12px;gap:3px}.mode-switch button{border:0;background:transparent;color:#9da7bb;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:750}.mode-switch button.active{background:#39335f;color:#eeeaff}.messages{flex:1;min-height:180px;overflow:auto;padding:8px clamp(2px,4vw,48px) 18px;scroll-behavior:smooth}.welcome{margin:auto;max-width:600px;text-align:center;padding:32px 12px}.welcome-mark{width:66px;height:66px;margin:0 auto 18px;border-radius:23px;display:grid;place-items:center;background:linear-gradient(145deg,#a79cff,#5d51c9);color:#17152c;font-weight:900;font-size:32px;box-shadow:0 16px 38px #6958e444}.welcome h2{font-size:26px;letter-spacing:-.8px;margin:0 0 8px}.welcome p{color:var(--muted);font-size:13px;line-height:1.6}.message{max-width:min(820px,94%);margin:14px auto;padding:15px 17px;border-radius:16px;border:1px solid var(--line);background:#171e2c;box-shadow:0 5px 18px #0002}.message.user{margin-right:0;margin-left:auto;background:#292647;border-color:#494078}.message-head{display:flex;gap:8px;align-items:center;margin-bottom:8px;color:#b4aaff;font-size:11px;font-weight:850}.message.user .message-head{color:#d6d1ff}.message-body{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:#e1e5ef}.message-meta{font-size:10px;color:#8490a6;margin-top:8px}.message img{max-width:100%;border-radius:12px;display:block;margin:8px 0}.composer-shell{max-width:900px;width:100%;margin:0 auto}.composer{border:1px solid #39425a;background:#171e2c;border-radius:17px;padding:10px 12px 9px;box-shadow:var(--shadow)}.composer textarea{width:100%;resize:none;min-height:46px;max-height:180px;border:0;background:transparent;color:var(--ink);outline:none;padding:6px 4px;line-height:1.5;font-size:14px}.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}.composer-actions{display:flex;align-items:center;gap:6px}.send-btn{width:39px;height:39px;border-radius:12px;border:0;background:linear-gradient(140deg,#9c90ff,#7062e4);color:white;font-size:18px;font-weight:900}.composer-note{text-align:center;font-size:10px;color:#77839a;margin:8px 0 0}.team-picks{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.team-picks label{font-size:11px;background:#1a2030;border:1px solid var(--line);border-radius:9px;padding:7px 9px;color:#bcc5d5}.team-picks input{accent-color:var(--accent)}
+/* Other modules */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-item{display:grid;gap:6px}.form-item label{font-size:11px;color:#aab4c8;font-weight:700}.form-item .field,.form-item .select,.form-item .textarea{width:100%}.provider-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #293247}.provider-row:last-child{border-bottom:0}.provider-name{font-weight:750;font-size:13px;flex:1}.provider-status{font-size:10px;color:var(--muted)}.status-chip{font-size:10px;padding:4px 7px;border-radius:999px;background:#293044;color:#aab4c8}.status-chip.ok{background:#183a36;color:#8de1d0}.artifact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}.artifact{background:#171e2c;border:1px solid var(--line);border-radius:15px;overflow:hidden}.artifact-preview{height:130px;background:#101522;display:grid;place-items:center;color:#8b96ad;font-size:34px;overflow:hidden}.artifact-preview img{width:100%;height:100%;object-fit:cover}.artifact-info{padding:12px}.artifact-title{font-weight:750;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.artifact-kind{color:var(--muted);font-size:10px;margin:5px 0 9px}.artifact-actions{display:flex;gap:6px}.artifact-actions button{flex:1}.editor{width:100%;min-height:300px;resize:vertical;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#0d121d;color:#e2e8f5;border:1px solid var(--line);border-radius:13px;padding:14px;outline:none}.preview-frame{width:100%;height:360px;background:#fff;border:1px solid var(--line);border-radius:13px}.file-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#171e2c}.file-row .file-name{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}.role-card textarea{min-height:90px}.empty{padding:30px;text-align:center;border:1px dashed #3b465c;border-radius:14px;color:var(--muted);font-size:12px}.status-line{font-size:11px;color:var(--muted);min-height:18px}.danger-text{color:var(--danger)}model-viewer{width:100%;height:390px;background:#101522;border-radius:14px}
+/* Mobile */
+.mobile-nav{display:none}.mobile-top{display:none}.mobile-history-toggle{display:none}.mobile-history-panel{display:none}.chat-empty{padding:12px 10px;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:900px){:root{--navw:215px}.sidebar{padding:18px 11px}.topbar{padding:0 18px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ body{overflow:hidden}.app{display:flex;flex-direction:column}.sidebar{display:none}.main{height:100%;min-height:0}.topbar{height:54px;flex-basis:54px;padding:0 14px}.top-title{font-size:14px}.connection{font-size:10px}.view{padding:17px 13px calc(88px + var(--safe-bottom))}.view.active{display:flex}.view-heading h1{font-size:21px}.view-heading{margin-bottom:15px}.grid2,.grid3,.form-grid{grid-template-columns:1fr}.chat-view{padding-top:12px;padding-bottom:calc(88px + var(--safe-bottom))}.chat-toolbar{gap:7px;margin-bottom:8px}.chat-name{flex-basis:100%;font-size:13px}.mobile-history-toggle{display:inline-flex;align-items:center;gap:6px}.mobile-history-panel:not(.hide){display:block;background:#151b29;border:1px solid var(--line);border-radius:13px;padding:10px;margin:0 0 10px}.mobile-chat-list{max-height:210px;overflow:auto;margin-top:6px}.mobile-history-panel .chat-item{min-height:40px}.mobile-history-panel .chat-empty{padding:10px 4px}.chat-toolbar .select{flex:1}.mode-switch{width:100%;justify-content:space-between}.mode-switch button{flex:1;padding:8px 5px}.messages{padding:4px 0 12px}.welcome{padding:24px 12px}.welcome h2{font-size:23px}.message{max-width:100%;padding:13px;margin:10px 0}.message-body{font-size:13px}.composer-shell{position:relative}.composer{padding:9px;border-radius:15px}.composer textarea{font-size:16px;min-height:44px}.composer-note{display:none}.mobile-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:20;bottom:0;left:0;right:0;padding:7px 8px calc(7px + var(--safe-bottom));border-top:1px solid var(--line);background:#111522f2;backdrop-filter:blur(20px)}.mobile-nav button{background:transparent;border:0;color:#8f9ab0;padding:5px 3px;display:grid;gap:3px;place-items:center;font-size:9px}.mobile-nav button span:first-child{font-size:18px}.mobile-nav button.active{color:#c3baff}.btn{min-height:38px}.field,.select{font-size:16px;min-height:42px}.editor{font-size:13px;min-height:240px}.preview-frame{height:280px}model-viewer{height:300px}.artifact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.artifact-preview{height:100px}.artifact-info{padding:9px}.artifact-title{font-size:11px}.artifact-actions{flex-wrap:wrap}.artifact-actions button{font-size:10px;padding:6px}.card{padding:14px}.view-heading>.toolbar{width:100%}.view-heading{flex-direction:column}.top-right .avatar{width:30px;height:30px}
 }
-*{box-sizing:border-box}
-body{margin:0;height:100vh;display:flex;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
-button:disabled{opacity:.55;cursor:wait}
-#sidebar{width:286px;flex:0 0 286px;background:var(--sidebar);color:#f7f7ff;display:flex;flex-direction:column;padding:20px 14px 14px;min-height:0}
-.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 20px}
-.brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#8b7cff,#5949d9);display:grid;place-items:center;font-size:20px;box-shadow:0 7px 20px #6555e755}
-.brand-name{font-weight:750;font-size:16px;letter-spacing:-.3px}.brand-sub{font-size:11px;color:#a6abc4;margin-top:2px}
-#newChat{width:100%;padding:12px 14px;background:#fff;color:#25283a;border:0;border-radius:12px;font-weight:700;text-align:left;box-shadow:0 5px 16px #0002}
-#newChat:hover{background:#eeecff;transform:translateY(-1px)}
-.sidebar-label{font-size:10px;text-transform:uppercase;letter-spacing:1.3px;color:#858ba8;font-weight:800;padding:22px 9px 9px}
-#chatSearch{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #343951;background:var(--sidebar2);color:white;outline:none}
-#chatSearch::placeholder{color:#9399b2}
-#chatList{flex:1;overflow-y:auto;padding:7px 0}
-.chatItem{padding:10px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:#c5c9db;margin:2px 0}
-.chatItem:before{content:"◷";font-size:14px;color:#858ba8}
-.chatItem:hover{background:#252a40;color:#fff}.chatItem.active{background:#30334f;color:#fff}
-.chatItem .title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.del{background:transparent;border:0;color:#969bb2;border-radius:6px;padding:3px 6px}.del:hover{background:#48405a;color:#fff}
-.sidebar-foot{border-top:1px solid #30344a;padding-top:12px;display:grid;gap:7px}
-.sidebar-foot button{background:transparent;border:1px solid #3a3f58;color:#c8cbe0;padding:9px;border-radius:9px;font-size:12px}
-.sidebar-foot button:hover{background:#282d44;color:#fff}
-#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
-nav{display:flex;align-items:center;gap:7px;padding:14px 24px;background:rgba(255,255,255,.88);border-bottom:1px solid var(--line);flex-wrap:wrap}
-nav button{padding:8px 13px;border:1px solid transparent;background:transparent;color:#72798e;border-radius:9px;font-size:13px;font-weight:650}
-nav button:hover{background:#f4f3ff;color:var(--accent)}
-nav button.on{background:var(--soft);color:var(--accent);border-color:#e4e0ff}
-.view{display:none;flex:1;overflow:auto;padding:24px 28px;min-height:0}
-.view.on{display:flex;flex-direction:column}
-#view-chat{max-width:1120px;width:100%;margin:0 auto}
-.bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-#chatTitle{font-size:17px;font-weight:750;letter-spacing:-.3px;flex:1}
-.bar button,.bar select{padding:8px 11px;border:1px solid var(--line);background:#fff;border-radius:9px;color:#555d72;font-size:12px}
-.bar button:hover{border-color:#c8c2ff;color:var(--accent)}
-#messages{flex:1;overflow-y:auto;padding:16px clamp(4px,4vw,48px);min-height:200px;scroll-behavior:smooth}
-.msg{max-width:min(790px,88%);padding:15px 17px;border-radius:16px;margin:12px 0;background:#fff;border:1px solid var(--line);box-shadow:0 3px 12px #242b4608}
-.msg.user{margin-left:auto;background:#efedff;border-color:#e6e2ff;border-bottom-right-radius:5px}
-.msg.assistant{border-bottom-left-radius:5px}
-.label{font-size:11px;font-weight:800;color:var(--accent);margin-bottom:7px;letter-spacing:.2px}
-.msg.user .label{color:#6156bb}
-.text{white-space:pre-wrap;line-height:1.65;font-size:14px;color:#33394c;overflow-wrap:anywhere}
-.msg img{max-width:100%;border-radius:12px;display:block;margin:8px 0}
-#status{font-size:12px;color:var(--muted);min-height:20px;padding:0 8px}
-.composer{display:flex;gap:9px;margin:8px 0 0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
-.composer textarea,.composer input{flex:1;min-width:0;padding:11px 12px;font-size:14px;border:0;outline:none;resize:vertical;background:transparent;color:var(--ink)}
-.composer textarea{min-height:44px;max-height:180px}
-.primary{padding:10px 16px;background:var(--accent);color:#fff;border:0;border-radius:10px;font-weight:700}
-.primary:hover{background:var(--accent2)}
-#imgBtn{background:#f1efff;color:var(--accent);border:1px solid #e6e2ff}
-#imgBtn:hover{background:#e8e4ff}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 4px 18px #242b4607}
-.card h3{margin:0 0 12px;font-size:15px;letter-spacing:-.2px}
-.row{display:flex;gap:9px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.row .nm{flex:2;min-width:140px}.pr{width:100%}
-.card input,.card textarea,select{padding:9px 11px;border:1px solid #e1e4ed;border-radius:9px;background:#fff;color:var(--ink)}
-.card textarea{width:100%;resize:vertical;line-height:1.5}
-.card input:focus,.card textarea:focus,.composer:focus-within,#chatSearch:focus{border-color:#a9a0ff;box-shadow:0 0 0 3px #7767ed18;outline:none}
-.danger{padding:7px 10px;background:#fff7f7;color:#bd4352;border:1px solid #f4d8dc;border-radius:8px}
-.danger:hover{background:#ffecee}
-.checks{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
-.checks label{background:#f5f6fa;padding:7px 10px;border-radius:8px;color:#596176}
-model-viewer{width:100%;height:60vh;background:#f0f2f8;border-radius:12px}
-.hint{color:var(--muted);font-size:12px;line-height:1.5}
-@media(max-width:760px){
- body{height:100dvh;flex-direction:column}
- #sidebar{width:100%;flex:0 0 auto;max-height:230px;padding:10px 12px}
- .brand{padding:0 5px 10px}.brand-mark{width:30px;height:30px;border-radius:10px}
- #newChat{padding:9px 12px}.sidebar-label{padding:10px 6px 6px}
- #chatSearch{padding:8px 10px}#chatList{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;max-height:48px}
- .chatItem{min-width:155px;margin:0;padding:8px}
- .sidebar-foot{display:none}
- nav{padding:8px 10px;gap:3px;justify-content:center}
- nav button{padding:7px 9px;font-size:12px}
- .view{padding:12px 10px}
- #messages{padding:8px 2px}.msg{max-width:96%;padding:12px}
- .composer{padding:8px;gap:6px}.composer button{min-height:40px;padding:8px 11px}
-}
+@media(max-width:370px){.artifact-grid{grid-template-columns:1fr}.top-right .connection{display:none}.toolbar .btn{font-size:11px;padding:8px}}
 </style>
 </head>
 <body>
-
-<div id="sidebar">
-  <div class="brand">
-    <div class="brand-mark">A</div>
-    <div><div class="brand-name">Aelys AI</div><div class="brand-sub">Espace d’intelligence artificielle</div></div>
-  </div>
-  <header><button id="newChat">＋ &nbsp; Nouvelle conversation</button></header>
-  <div class="sidebar-label">Historique</div>
-  <input id="chatSearch" type="search" placeholder="Rechercher une conversation…">
-  <div id="chatList"></div>
-  <div class="sidebar-foot">
-    <button id="backupBtn" type="button">⇩ Sauvegarder toutes les conversations</button>
-    <button id="restoreBtn" type="button">⇧ Importer une sauvegarde</button>
-    <input id="restoreFile" type="file" accept="application/json,.json" hidden>
-  </div>
-</div>
-
-<div id="main">
-  <nav>
-    <button data-view="chat" class="on">Chat</button>
-    <button data-view="roles">Rôles</button>
-    <button data-view="projects">Projets</button>
-    <button data-view="model3d">3D</button>
-    <button data-view="settings">Réglages</button>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">Aelys AI</div><div class="brand-sub">Votre espace d'intelligence</div></div></div>
+  <button class="new-chat" id="newChat">＋ &nbsp; Nouvelle conversation</button>
+  <div class="nav-label">Espace de travail</div>
+  <nav class="side-nav" aria-label="Navigation principale">
+    <button data-view="chat" class="active"><span class="nav-ico">✧</span>Chat</button>
+    <button data-view="atelier"><span class="nav-ico">▣</span>Atelier</button>
+    <button data-view="library"><span class="nav-ico">▤</span>Bibliothèque</button>
+    <button data-view="roles"><span class="nav-ico">◈</span>Rôles</button>
+    <button data-view="projects"><span class="nav-ico">▦</span>Projets</button>
+    <button data-view="settings"><span class="nav-ico">⚙</span>Réglages</button>
   </nav>
-
-  <section id="view-chat" class="view on">
-    <div class="bar">
-      <strong id="chatTitle"></strong>
-      <button id="renameChatBtn" type="button">Renommer</button>
-      <select id="projectSelect" aria-label="Projet du chat"></select>
-      <button id="exportBtn">Exporter .md</button>
-    </div>
-    <div id="messages"></div>
-    <div id="status"></div>
-    <div class="composer">
-      <textarea id="input" rows="2" placeholder="Écris ton message… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)"></textarea>
-      <button id="sendBtn" class="primary">Envoyer ↗</button>
-    </div>
-    <p class="hint" style="text-align:center;margin:7px 0 2px">Aelys AI peut faire des erreurs. Pense à vérifier les informations importantes.</p>
-    <div class="composer">
-      <input id="imgPrompt" placeholder="Décris une image à générer">
-      <button id="imgBtn" class="primary">Générer l'image</button>
-      <button id="exportTxtBtn" type="button">Exporter .txt</button>
+  <div class="nav-label history-head"><span>Historique</span><span id="chatCount">0</span></div>
+  <input id="chatSearch" class="history-search" type="search" placeholder="Rechercher…" aria-label="Rechercher une conversation">
+  <div id="chatList" class="chat-list"></div>
+  <div class="side-bottom"><button id="backupBtn">⇩ Exporter une sauvegarde</button><button id="restoreBtn">⇧ Restaurer une sauvegarde</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="top-title" id="topTitle">Chat</div><div class="top-right"><div class="connection"><span id="connectionDot" class="dot"></span><span id="connectionText">Mode local</span></div><div class="avatar" id="avatar">A</div></div></header>
+  <section class="view active chat-view" id="view-chat">
+    <div class="view-wrap">
+      <div class="chat-toolbar">
+        <div class="chat-name" id="chatTitle">Nouvelle conversation</div>
+        <button class="btn small" id="renameChatBtn">Renommer</button>
+        <button class="btn small mobile-history-toggle" id="mobileHistoryToggle" type="button" aria-expanded="false" aria-controls="mobileHistoryPanel">☷ Historique</button>
+        <select id="providerSelect" class="select" aria-label="Choisir l'IA"><option value="openai">OpenAI</option><option value="gemini">Gemini</option><option value="anthropic">Claude</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option></select>
+        <input id="modelSelect" class="field" style="width:155px" placeholder="Nom du modèle" aria-label="Modèle IA">
+      </div>
+      <div id="mobileHistoryPanel" class="mobile-history-panel hide" aria-label="Rechercher dans les conversations">
+        <input id="chatSearchMobile" class="history-search" type="search" placeholder="Rechercher dans les conversations…" aria-label="Rechercher dans les conversations" autocomplete="off">
+        <div class="mobile-chat-list" id="mobileChatList"></div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Mode de réponse"><button class="active" data-mode="chat">Chat</button><button data-mode="analysis">Analyse</button><button data-mode="team">Équipe</button></div>
+      <div id="teamPicker" class="team-picks hide" aria-label="Membres de l'équipe"></div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div class="composer-shell">
+        <div class="composer"><textarea id="input" rows="2" placeholder="Écris ton message à Aelys… (Entrée pour envoyer)"></textarea><div class="composer-bottom"><div class="composer-actions"><button class="btn small ghost" id="attachBtn" title="Joindre un fichier">＋ Fichier</button><button class="btn small ghost" id="imageModeBtn" title="Créer une image">▧ Image</button><span id="attachmentLabel" class="hint"></span></div><button id="sendBtn" class="send-btn" aria-label="Envoyer">↑</button></div></div>
+        <input id="chatFile" type="file" multiple hidden accept=".txt,.md,.csv,.json,.html,.css,.js,.py,.pdf,.png,.jpg,.jpeg,.webp">
+        <p class="composer-note" id="chatStatus">Les clés API sont gardées côté serveur. Les réponses peuvent comporter des erreurs.</p>
+      </div>
     </div>
   </section>
 
-  <section id="view-roles" class="view">
-    <div class="bar">
-      <strong>Rôles</strong>
-      <button id="addRoleBtn" class="primary">+ Ajouter un rôle</button>
+  <section class="view" id="view-atelier"><div class="view-wrap">
+    <div class="view-heading"><div><div class="eyebrow">Créer et expérimenter</div><h1>Atelier</h1><p class="sub">Un espace indépendant de tes conversations pour préparer, tester et conserver tes créations.</p></div><div class="toolbar"><button class="btn" id="atelierFilesBtn">Importer un fichier</button><button class="btn primary" id="saveArtifactBtn">Enregistrer la création</button></div></div>
+    <div class="grid2" style="align-items:start">
+      <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Éditeur</h3><select id="artifactType" class="select"><option value="text">Texte / notes</option><option value="html">Page HTML</option><option value="code">Code</option><option value="json">JSON</option></select></div><input id="artifactTitle" class="field" placeholder="Nom de la création"><textarea id="artifactEditor" class="editor" spellcheck="false" placeholder="Commence à écrire ou colle ton code ici…"></textarea><div class="row"><button id="previewArtifactBtn" class="btn">Prévisualiser</button><button id="downloadArtifactBtn" class="btn">Exporter</button><span id="atelierStatus" class="status-line"></span></div></div>
+      <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Aperçu</h3><span class="pill">Sandbox navigateur</span></div><iframe id="artifactPreview" class="preview-frame" sandbox="allow-scripts" title="Aperçu sécurisé de la création"></iframe><div class="hint">Les aperçus HTML s'exécutent dans un cadre isolé. Les fonctions qui nécessitent un serveur ou une bibliothèque externe ne seront pas toutes disponibles ici.</div></div>
     </div>
-    <div id="rolesList"></div>
-  </section>
+    <div class="card stack" style="margin-top:14px"><div><h3>Visualiseur 3D</h3><p>Charge un modèle GLB ou GLTF accessible par une adresse HTTPS.</p></div><div class="row"><input id="modelUrl" class="field" style="flex:1" placeholder="https://…/modele.glb"><button id="loadModelBtn" class="btn">Charger le modèle</button></div><model-viewer id="viewer" camera-controls auto-rotate ar></model-viewer></div>
+    <div class="card stack" style="margin-top:14px"><div><h3>Fichiers importés</h3><p>PDF, images, texte, tableaux et fichiers de code. Les fichiers sont stockés dans ta bibliothèque lorsque tu es connecté.</p></div><div id="atelierFiles" class="stack"><div class="empty">Aucun fichier importé pour le moment.</div></div><input id="atelierFilesInput" type="file" multiple hidden></div>
+  </div></section>
 
-  <section id="view-projects" class="view">
-    <div class="bar">
-      <strong>Projets</strong>
-      <button id="addProjectBtn" class="primary">+ Ajouter un projet</button>
-    </div>
-    <div id="projectsList"></div>
-  </section>
+  <section class="view" id="view-library"><div class="view-wrap"><div class="view-heading"><div><div class="eyebrow">Tout au même endroit</div><h1>Bibliothèque</h1><p class="sub">Tes images, fichiers et créations, indépendamment de tes conversations.</p></div><div class="toolbar"><button class="btn" id="refreshLibraryBtn">Actualiser</button></div></div><div id="libraryGrid" class="artifact-grid"><div class="empty">Connecte-toi pour synchroniser tes créations ou enregistre un premier fichier dans l'Atelier.</div></div></div></section>
 
-  <section id="view-model3d" class="view">
-    <div class="card">
-      <h3>Visualiseur 3D</h3>
-      <div class="row">
-        <input id="modelUrl" class="pr" placeholder="URL d'un fichier .glb / .gltf">
-        <button id="loadModelBtn" class="primary">Charger</button>
-      </div>
-    </div>
-    <div class="card">
-      <model-viewer id="viewer" camera-controls auto-rotate></model-viewer>
-    </div>
-  </section>
+  <section class="view" id="view-roles"><div class="view-wrap"><div class="view-heading"><div><div class="eyebrow">Personnaliser Aelys</div><h1>Rôles</h1><p class="sub">Définis des assistants spécialisés pour guider les réponses.</p></div><button class="btn primary" id="addRoleBtn">＋ Ajouter un rôle</button></div><div id="rolesList" class="grid2"></div></div></section>
 
-  <section id="view-settings" class="view">
-    <div class="card">
-      <h3>Compte Aelys AI et synchronisation</h3>
-      <p class="hint">Connecte-toi avec le même compte sur tes différents appareils pour retrouver tes conversations.</p>
-      <div class="row"><input id="authEmail" class="pr" type="email" autocomplete="email" placeholder="Adresse e-mail"></div>
-      <div class="row"><input id="authPassword" class="pr" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)"></div>
-      <div class="row">
-        <button id="signInBtn" class="primary" type="button">Se connecter</button>
-        <button id="signUpBtn" type="button">Créer un compte</button>
-        <button id="signOutBtn" type="button" class="danger" hidden>Se déconnecter</button>
-      </div>
-      <p id="cloudStatus" class="hint" role="status">Synchronisation : non connecté.</p>
+  <section class="view" id="view-projects"><div class="view-wrap"><div class="view-heading"><div><div class="eyebrow">Organiser ton travail</div><h1>Projets</h1><p class="sub">Associe des rôles à des espaces de travail.</p></div><button class="btn primary" id="addProjectBtn">＋ Ajouter un projet</button></div><div id="projectsList" class="grid2"></div></div></section>
+
+  <section class="view" id="view-settings"><div class="view-wrap"><div class="view-heading"><div><div class="eyebrow">Ton espace personnel</div><h1>Réglages</h1><p class="sub">Compte, fournisseurs IA et synchronisation multi-appareils.</p></div></div>
+    <div class="grid2" style="align-items:start">
+      <div class="card stack"><div><h3>Compte Aelys</h3><p>Connecte-toi avec le même compte pour retrouver tes conversations, projets et créations sur tes appareils.</p></div><input id="authEmail" class="field" type="email" autocomplete="email" placeholder="Adresse e-mail"><input id="authPassword" class="field" type="password" autocomplete="current-password" placeholder="Mot de passe"><div class="row"><button id="signInBtn" class="btn primary">Se connecter</button><button id="signUpBtn" class="btn">Créer un compte</button><button id="signOutBtn" class="btn danger hide">Déconnexion</button></div><div id="cloudStatus" class="status-line">Non connecté. Données locales uniquement.</div><div id="legacyKeyNotice" class="file-row hide"><span class="file-name">Une ancienne clé API est encore présente dans le stockage local du navigateur.</span><button id="clearLegacyKeyBtn" class="btn small danger">Effacer l'ancienne clé</button></div></div>
+      <div class="card stack"><div><h3>Passerelle IA sécurisée</h3><p>Les clés API ne sont pas saisies dans cette page et ne sont jamais enregistrées dans le navigateur. Elles sont ajoutées comme secrets dans Supabase.</p></div><div id="providerStatus" class="stack"><div class="empty">Vérification des fournisseurs après connexion.</div></div><button id="refreshProvidersBtn" class="btn">Vérifier les fournisseurs</button><div class="hint">Pour activer un fournisseur, ajoute sa clé comme secret dans Supabase Edge Function Secrets (guide fourni avec cette version).</div></div>
+      <div class="card stack"><div><h3>Fournisseurs et modèles</h3><p>Choisis le fournisseur et le nom exact du modèle autorisé par ton compte API.</p></div><div class="form-grid"><div class="form-item"><label for="settingsProvider">Fournisseur par défaut</label><select id="settingsProvider" class="select"><option value="openai">OpenAI</option><option value="gemini">Gemini</option><option value="anthropic">Claude</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option></select></div><div class="form-item"><label for="settingsModel">Modèle par défaut</label><input id="settingsModel" class="field" placeholder="Ex. modèle indiqué par le fournisseur"></div></div><button id="saveSettingsBtn" class="btn primary">Enregistrer mes préférences</button><div class="hint">Le nom de modèle est une valeur de configuration, pas une garantie de disponibilité : la clé, les droits et le modèle doivent être activés chez le fournisseur.</div></div>
+      <div class="card stack"><div><h3>Mode Équipe</h3><p>Choisis les IA qui travailleront ensemble. Chaque IA conserve son identité et sa réponse est identifiable dans le chat.</p></div><div id="teamSettings" class="stack"></div><label class="hint"><input type="checkbox" id="teamSynthesis" checked> Demander une synthèse finale au fournisseur par défaut</label><button id="saveTeamBtn" class="btn">Enregistrer l'équipe</button></div>
+      <div class="card stack"><div><h3>Données et confidentialité</h3><p>Les conversations sont enregistrées dans ton espace Supabase. Les créations utilisent un stockage privé. Les clés des fournisseurs restent côté serveur.</p></div><div class="row"><button id="exportChatBtn" class="btn">Exporter le chat courant</button><button id="backupBtn2" class="btn">Télécharger mes données</button></div><div class="hint">Ne partage jamais un mot de passe, une clé API ou un secret Supabase. Les clés publishable/anon utilisées dans la page sont publiques par conception et doivent rester protégées par les règles RLS.</div></div>
     </div>
-    <div class="card">
-      <h3>Réglages</h3>
-      <div class="row">
-        <input id="apiKey" class="pr" placeholder="Clé API Groq">
-        <button id="saveKeyBtn" class="primary">Enregistrer</button>
-      </div>
-      <div class="row">
-        <label for="providerSelect">Fournisseur</label>
-        <select id="providerSelect" class="pr">
-          <option value="groq">Groq</option>
-          <option value="openai-compatible">Autre API compatible OpenAI</option>
-        </select>
-      </div>
-      <div class="row">
-        <input id="apiUrl" class="pr" placeholder="URL API texte">
-      </div>
-      <div class="row">
-        <input id="defaultModel" class="pr" placeholder="Modèle par défaut">
-      </div>
-      <div class="row">
-        <label><input id="multiRoleMode" type="checkbox"> Mode équipe : faire intervenir tous les rôles cochés du projet (plusieurs appels API)</label>
-      </div>
-      <p class="hint">La clé API est enregistrée dans le stockage local de ce navigateur. Ne partage pas ce fichier avec une clé déjà enregistrée.</p>
-    </div>
-  </section>
+  </div></section>
+</main>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<nav class="mobile-nav" aria-label="Navigation mobile"><button data-view="chat" class="active"><span>✧</span><span>Chat</span></button><button data-view="atelier"><span>▣</span><span>Atelier</span></button><button data-view="library"><span>▤</span><span>Créations</span></button><button data-view="settings"><span>⚙</span><span>Réglages</span></button></nav>
 <script>
-const LS = {
-  chats: "mr_chats",
-  current: "mr_current",
-  roles: "mr_roles",
-  projects: "mr_projects",
-  key: "mr_apiKey",
-  apiUrl: "mr_apiUrl",
-  model: "mr_defaultModel",
-  provider: "mr_provider",
-  multiRole: "mr_multiRole"
-};
-
-const DEFAULT_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_MODEL = "openai/gpt-oss-20b";
-// Clés publiques Supabase : elles peuvent être utilisées dans le navigateur.
-const SUPABASE_URL = "https://hfosegnpsqdpadtsrdcf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AZigMzMr9ikP29gkIs--rw_OWWPDxoo";
-let supabaseClient = null;
-let cloudUser = null;
-let cloudSyncTimer = null;
-let cloudSyncBusy = false;
-let applyingCloudData = false;
-
-const defaultRoles = [
-  ["Chercheur","Tu es le Chercheur. Rassemble les informations utiles, les notions clés et les points à vérifier pour répondre à la question. Réponds en français."],
-  ["Concepteur","Tu es le Concepteur. Propose des solutions concrètes et des idées créatives à partir de la question et des notes précédentes. Réponds en français."],
-  ["Analyste","Tu es l'Analyste. Réponds à la question de façon claire, structurée et factuelle. Réponds en français."],
-  ["Critique","Tu es le Critique. Examine la réponse de l'Analyste : erreurs, oublis, hypothèses fragiles, points à vérifier. Sois constructif et concis. Réponds en français."],
-  ["Coordinateur","Tu es le Coordinateur. Produis la réponse finale en intégrant les notes de tous les rôles précédents. Réponse finale claire, en français."],
-  ["Résumé","Tu es le Résumeur. Fais un résumé court, clair et utile. Réponds en français."],
-  ["Traducteur","Tu es le Traducteur. Traduis fidèlement le texte demandé. Réponds en français."],
-  ["Planificateur","Tu es le Planificateur. Donne un plan concret, étape par étape. Réponds en français."],
-  ["Pédagogue","Tu es le Pédagogue. Explique simplement, avec des exemples si utile. Réponds en français."],
-  ["Développeur","Tu es le Développeur. Propose une solution technique propre et exploitable. Réponds en français."],
-  ["Correcteur","Tu es le Correcteur. Corrige le texte en gardant le sens. Réponds en français."],
-  ["Organisateur","Tu es l'Organisateur. Trie, structure et hiérarchise les idées. Réponds en français."],
-  ["Synthétiseur","Tu es le Synthétiseur. Regroupe les points importants de manière concise. Réponds en français."],
-  ["Vérificateur","Tu es le Vérificateur. Contrôle les faits, les incohérences et les oublis. Réponds en français."]
-];
-
-function uid() {
-  if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-}
-
-function loadJSON(key, fallback) {
-  try {
-    const v = localStorage.getItem(key);
-    return v ? JSON.parse(v) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveJSON(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
-
-function escapeHtml(s = "") {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    "\"":"&quot;",
-    "'":"&#39;"
-  }[c]));
-}
-
-function escapeAttr(s = "") {
-  return escapeHtml(s).replace(/`/g, "&#96;");
-}
-
-let roles = loadJSON(LS.roles, defaultRoles.map(([name, prompt]) => ({ id: uid(), name, prompt })));
-let projects = loadJSON(LS.projects, []);
-let chats = loadJSON(LS.chats, []);
-let currentChatId = localStorage.getItem(LS.current) || "";
-
-function createDefaultProject() {
-  return {
-    id: uid(),
-    name: "Projet par défaut",
-    roleIds: roles.map(r => r.id)
-  };
-}
-
-function createChat() {
-  return {
-    id: uid(),
-    title: "Nouveau chat",
-    projectId: projects[0]?.id || null,
-    messages: [],
-    createdAt: Date.now()
-  };
-}
-
-function ensureData() {
-  if (!roles.length) {
-    roles = defaultRoles.map(([name, prompt]) => ({ id: uid(), name, prompt }));
-  }
-
-  if (!projects.length) {
-    projects = [createDefaultProject()];
-  }
-
-  if (!chats.length) {
-    chats = [createChat()];
-  }
-
-  if (!chats.some(c => c.id === currentChatId)) {
-    currentChatId = chats[0].id;
-  }
-
-  for (const c of chats) {
-    if (!c.projectId || !projects.some(p => p.id === c.projectId)) {
-      c.projectId = projects[0].id;
-    }
-  }
-}
-
+'use strict';
+const SUPABASE_URL='https://hfosegnpsqdpadtsrdcf.supabase.co';
+const SUPABASE_PUBLIC_KEY='sb_publishable_AZigMzMr9ikP29gkIs--rw_OWWPDxoo';
+const EDGE_URL=SUPABASE_URL+'/functions/v1/ai-gateway';
+const BUCKET='aelys-creations';
+const PROVIDERS=[['openai','OpenAI','OPENAI_API_KEY'],['gemini','Gemini','GEMINI_API_KEY'],['anthropic','Claude','ANTHROPIC_API_KEY'],['groq','Groq','GROQ_API_KEY'],['openrouter','OpenRouter','OPENROUTER_API_KEY']];
+const DEFAULT_MODELS={openai:'gpt-4.1-mini',gemini:'gemini-2.5-flash',anthropic:'claude-sonnet-4-5',groq:'openai/gpt-oss-20b',openrouter:'openai/gpt-4.1-mini'};
+const KEYS={chats:'mr_chats',current:'mr_current',roles:'mr_roles',projects:'mr_projects',settings:'aelys_settings_v2',team:'aelys_team_v2',creations:'aelys_creations_local'};
+const $=id=>document.getElementById(id);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defaultRoles=[['Chercheur','Rassemble les informations utiles, les points essentiels et les éléments à vérifier. Réponds en français.'],['Analyste','Analyse la demande avec méthode, distingue faits, hypothèses et incertitudes. Réponds en français.'],['Concepteur','Propose des solutions concrètes et créatives, avec leurs avantages et limites. Réponds en français.'],['Critique','Cherche les erreurs, contradictions, risques et oublis dans la réponse précédente.'],['Pédagogue','Explique de façon simple, progressive et illustrée. Réponds en français.']];
+let roles=read(KEYS.roles,defaultRoles.map(([name,prompt])=>({id:uid(),name,prompt})));
+let projects=read(KEYS.projects,[]);
+let chats=read(KEYS.chats,[]);
+let currentChatId=localStorage.getItem(KEYS.current)||'';
+let settings=read(KEYS.settings,{provider:'openai',model:DEFAULT_MODELS.openai});
+let teamSettings=read(KEYS.team,{providers:['openai','gemini','anthropic','groq'],synthesis:true});
+let supa=null,user=null,providersStatus={},sending=false,activeMode='chat',currentFiles=[];
+function makeProject(){return{id:uid(),name:'Projet par défaut',roleIds:roles.map(r=>r.id)}}
+function makeChat(){return{id:uid(),title:'Nouvelle conversation',projectId:projects[0]?.id||null,messages:[],createdAt:Date.now(),updatedAt:Date.now()}}
+function ensureData(){if(!roles.length)roles=defaultRoles.map(([name,prompt])=>({id:uid(),name,prompt}));if(!projects.length)projects=[makeProject()];if(!chats.length)chats=[makeChat()];if(!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;chats.forEach(c=>{if(!c.projectId||!projects.some(p=>p.id===c.projectId))c.projectId=projects[0].id})}
 ensureData();
-
-function saveAll() {
-  const active = chats.find(c => c.id === currentChatId);
-  if (active) active.updatedAt = Date.now();
-  saveJSON(LS.roles, roles);
-  saveJSON(LS.projects, projects);
-  saveJSON(LS.chats, chats);
-  localStorage.setItem(LS.current, currentChatId);
-  if (!applyingCloudData && cloudUser) scheduleCloudSync();
-}
-
-function setCloudStatus(message, isError = false) {
-  const el = document.getElementById("cloudStatus");
-  if (el) { el.textContent = message; el.style.color = isError ? "#bd4352" : ""; }
-}
-
-function updateAuthControls() {
-  const signedIn = !!cloudUser;
-  const out = document.getElementById("signOutBtn");
-  const signIn = document.getElementById("signInBtn");
-  const signUp = document.getElementById("signUpBtn");
-  if (out) out.hidden = !signedIn;
-  if (signIn) signIn.hidden = signedIn;
-  if (signUp) signUp.hidden = signedIn;
-  if (signedIn) {
-    document.getElementById("authEmail").value = cloudUser.email || "";
-    document.getElementById("authPassword").value = "";
-    setCloudStatus("Connecté : " + (cloudUser.email || "compte Aelys AI") + " — synchronisation activée.");
-  } else {
-    setCloudStatus("Non connecté. Les conversations restent enregistrées sur cet appareil.");
-  }
-}
-
-function scheduleCloudSync() {
-  if (!cloudUser || applyingCloudData) return;
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => syncChatsToCloud(), 900);
-}
-
-function validUuid(value) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || "");
-}
-
-async function syncChatsToCloud() {
-  if (!supabaseClient || !cloudUser || cloudSyncBusy) return;
-  cloudSyncBusy = true;
-  try {
-    const rows = chats.map(chat => {
-      if (!validUuid(chat.id)) {
-        const oldId = chat.id; chat.id = uid();
-        if (currentChatId === oldId) currentChatId = chat.id;
-      }
-      const created = Number(chat.createdAt) || Date.now();
-      return {
-        id: chat.id, user_id: cloudUser.id, title: chat.title || "Nouvelle conversation",
-        messages: chat.messages || [], project_id: chat.projectId || null,
-        created_at: new Date(created).toISOString(),
-        updated_at: new Date(Number(chat.updatedAt || chat.createdAt) || Date.now()).toISOString()
-      };
-    });
-    if (rows.length) {
-      const { error } = await supabaseClient.from("conversations").upsert(rows, { onConflict: "id" });
-      if (error) throw error;
-    }
-    saveJSON(LS.chats, chats);
-    localStorage.setItem(LS.current, currentChatId);
-    setCloudStatus("Synchronisé — " + rows.length + " conversation(s) enregistrée(s) en ligne.");
-  } catch (error) {
-    setCloudStatus("Synchronisation impossible : " + (error.message || "erreur inconnue"), true);
-  } finally { cloudSyncBusy = false; }
-}
-
-async function loadChatsFromCloud() {
-  if (!supabaseClient || !cloudUser) return;
-  setCloudStatus("Récupération de tes conversations en ligne…");
-  try {
-    const { data, error } = await supabaseClient.from("conversations")
-      .select("id,title,messages,project_id,created_at,updated_at")
-      .eq("user_id", cloudUser.id).order("updated_at", { ascending: false });
-    if (error) throw error;
-    applyingCloudData = true;
-    const byId = new Map(chats.map(c => [c.id, c]));
-    for (const row of (data || [])) {
-      const local = byId.get(row.id);
-      const remoteTime = Date.parse(row.updated_at || row.created_at || 0) || 0;
-      const localTime = Number(local?.updatedAt || local?.createdAt || 0);
-      if (!local || remoteTime >= localTime) {
-        byId.set(row.id, { id: row.id, title: row.title, messages: row.messages || [],
-          projectId: row.project_id || projects[0]?.id || null,
-          createdAt: Date.parse(row.created_at) || Date.now(), updatedAt: remoteTime });
-      }
-    }
-    chats = Array.from(byId.values()).sort((a,b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-    if (!chats.length) chats = [createChat()];
-    if (!chats.some(c => c.id === currentChatId)) currentChatId = chats[0].id;
-    ensureData();
-    saveJSON(LS.chats, chats);
-    localStorage.setItem(LS.current, currentChatId);
-    applyingCloudData = false;
-    renderAll();
-    await syncChatsToCloud();
-  } catch (error) {
-    applyingCloudData = false;
-    setCloudStatus("Erreur de récupération : " + (error.message || "vérifie la table et les règles RLS"), true);
-  }
-}
-
-async function initializeCloud() {
-  if (!window.supabase?.createClient) {
-    setCloudStatus("La bibliothèque Supabase n'a pas chargé. Vérifie la connexion Internet.", true);
-    return;
-  }
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-  const { data, error } = await supabaseClient.auth.getSession();
-  if (error) setCloudStatus("Connexion Supabase : " + error.message, true);
-  cloudUser = data?.session?.user || null;
-  updateAuthControls();
-  if (cloudUser) await loadChatsFromCloud();
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    const nextUser = session?.user || null;
-    const changed = nextUser?.id !== cloudUser?.id;
-    cloudUser = nextUser;
-    updateAuthControls();
-    if (changed && cloudUser) setTimeout(() => loadChatsFromCloud(), 0);
-  });
-}
-
-async function signInOrSignUp(mode) {
-  if (!supabaseClient) { setCloudStatus("Supabase n'est pas encore chargé.", true); return; }
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  if (!email || password.length < 6) { setCloudStatus("Saisis une adresse e-mail et un mot de passe d'au moins 6 caractères.", true); return; }
-  setCloudStatus(mode === "signup" ? "Création du compte…" : "Connexion…");
-  const result = mode === "signup"
-    ? await supabaseClient.auth.signUp({ email, password })
-    : await supabaseClient.auth.signInWithPassword({ email, password });
-  if (result.error) { setCloudStatus(result.error.message, true); return; }
-  if (mode === "signup" && !result.data.session) {
-    setCloudStatus("Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.");
-    return;
-  }
-  cloudUser = result.data.user || result.data.session?.user || null;
-  updateAuthControls();
-  if (cloudUser) await loadChatsFromCloud();
-}
-
-
-function currentChat() {
-  return chats.find(c => c.id === currentChatId);
-}
-
-function setView(name) {
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
-  document.getElementById("view-" + name).classList.add("on");
-}
-
-function renderChatList() {
-  const el = document.getElementById("chatList");
-  el.innerHTML = "";
-
-  const filter = (document.getElementById("chatSearch")?.value || "").trim().toLowerCase();
-  chats.filter(chat => !filter || (chat.title || "").toLowerCase().includes(filter) ||
-    (chat.messages || []).some(m => (m.content || m.prompt || "").toLowerCase().includes(filter)))
-  .forEach(chat => {
-    const item = document.createElement("div");
-    item.className = "chatItem" + (chat.id === currentChatId ? " active" : "");
-    item.innerHTML = `<div class="title"></div><button class="del" title="Supprimer">✕</button>`;
-    item.querySelector(".title").textContent = chat.title || "Chat";
-
-    item.onclick = () => {
-      currentChatId = chat.id;
-      saveAll();
-      renderAll();
-    };
-
-    item.querySelector(".del").onclick = (e) => {
-      e.stopPropagation();
-      deleteChat(chat.id);
-    };
-
-    el.appendChild(item);
-  });
-}
-
-function renderProjectSelect() {
-  const sel = document.getElementById("projectSelect");
-  sel.innerHTML = projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
-  const chat = currentChat();
-  if (chat) sel.value = chat.projectId || projects[0].id;
-}
-
-function renderMessages() {
-  const chat = currentChat();
-  const box = document.getElementById("messages");
-  box.innerHTML = "";
-  document.getElementById("chatTitle").textContent = chat?.title || "Chat";
-
-  (chat?.messages || []).forEach(m => {
-    const div = document.createElement("div");
-    div.className = "msg " + (m.role === "user" ? "user" : "assistant");
-
-    let html = `<div class="label">${escapeHtml(m.role === "user" ? "Vous" : m.role)}</div>`;
-    if (m.type === "image") {
-      html += `<img src="${escapeAttr(m.url)}" alt="image générée">`;
-      if (m.prompt) html += `<div class="text">${escapeHtml(m.prompt)}</div>`;
-    } else {
-      html += `<div class="text">${escapeHtml(m.content || "")}</div>`;
-    }
-
-    div.innerHTML = html;
-    box.appendChild(div);
-  });
-
-  box.scrollTop = box.scrollHeight;
-}
-
-function renderRoles() {
-  const list = document.getElementById("rolesList");
-  list.innerHTML = "";
-
-  roles.forEach((r, idx) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      <div class="row">
-        <input class="nm" value="${escapeAttr(r.name)}">
-        <button class="danger">Supprimer</button>
-      </div>
-      <textarea rows="3">${escapeHtml(r.prompt)}</textarea>
-    `;
-
-    const nameInput = card.querySelector("input.nm");
-    const textarea = card.querySelector("textarea");
-    const del = card.querySelector("button");
-
-    nameInput.oninput = () => {
-      r.name = nameInput.value;
-      saveAll();
-      renderChatList();
-      renderProjects();
-      renderMessages();
-    };
-
-    textarea.oninput = () => {
-      r.prompt = textarea.value;
-      saveAll();
-    };
-
-    del.onclick = () => {
-      const removedId = r.id;
-      roles.splice(idx, 1);
-      projects.forEach(p => p.roleIds = p.roleIds.filter(id => id !== removedId));
-      if (!roles.length) {
-        roles = defaultRoles.map(([name, prompt]) => ({ id: uid(), name, prompt }));
-      }
-      projects.forEach(p => {
-        if (!p.roleIds.length) p.roleIds = roles.map(x => x.id);
-      });
-      saveAll();
-      renderAll();
-    };
-
-    list.appendChild(card);
-  });
-}
-
-function renderProjects() {
-  const list = document.getElementById("projectsList");
-  list.innerHTML = "";
-
-  projects.forEach((p, idx) => {
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const checks = roles.map(r => `
-      <label><input type="checkbox" data-id="${r.id}" ${p.roleIds.includes(r.id) ? "checked" : ""}> ${escapeHtml(r.name)}</label>
-    `).join("");
-
-    card.innerHTML = `
-      <div class="row">
-        <input class="nm" value="${escapeAttr(p.name)}">
-        <button class="danger">Supprimer</button>
-      </div>
-      <div class="checks">${checks}</div>
-    `;
-
-    const nameInput = card.querySelector("input.nm");
-    const del = card.querySelector("button");
-
-    nameInput.oninput = () => {
-      p.name = nameInput.value;
-      saveAll();
-      renderProjectSelect();
-      renderChatList();
-    };
-
-    card.querySelectorAll("input[type=checkbox]").forEach(cb => {
-      cb.onchange = () => {
-        const id = cb.dataset.id;
-        if (cb.checked) {
-          if (!p.roleIds.includes(id)) p.roleIds.push(id);
-        } else {
-          p.roleIds = p.roleIds.filter(x => x !== id);
-        }
-        if (!p.roleIds.length) p.roleIds = roles.map(x => x.id);
-        saveAll();
-      };
-    });
-
-    del.onclick = () => {
-      const removedId = p.id;
-      projects.splice(idx, 1);
-      if (!projects.length) projects.push(createDefaultProject());
-
-      chats.forEach(c => {
-        if (c.projectId === removedId) c.projectId = projects[0].id;
-      });
-
-      if (currentChat()) currentChat().projectId = currentChat().projectId || projects[0].id;
-      saveAll();
-      renderAll();
-    };
-
-    list.appendChild(card);
-  });
-}
-
-function renderAll() {
-  renderChatList();
-  renderProjectSelect();
-  renderMessages();
-  renderRoles();
-  renderProjects();
-  document.getElementById("apiKey").value = localStorage.getItem(LS.key) || "";
-  document.getElementById("apiUrl").value = localStorage.getItem(LS.apiUrl) || DEFAULT_API_URL;
-  document.getElementById("defaultModel").value = localStorage.getItem(LS.model) || DEFAULT_MODEL;
-  document.getElementById("providerSelect").value = localStorage.getItem(LS.provider) || "groq";
-  document.getElementById("multiRoleMode").checked = localStorage.getItem(LS.multiRole) === "true";
-}
-
-function deleteChat(id) {
-  chats = chats.filter(c => c.id !== id);
-  if (!chats.length) chats = [createChat()];
-  if (currentChatId === id) currentChatId = chats[0].id;
-  if (!chats.some(c => c.id === currentChatId)) currentChatId = chats[0].id;
-  saveAll();
-  renderAll();
-}
-
-function getActiveRolesForChat(chat) {
-  const project = projects.find(p => p.id === chat.projectId) || projects[0];
-  const selected = (project?.roleIds || [])
-    .map(id => roles.find(r => r.id === id))
-    .filter(Boolean);
-  const teamMode = localStorage.getItem(LS.multiRole) === "true";
-  // Par défaut, un seul rôle évite de consommer plusieurs appels API par message.
-  return teamMode ? selected : selected.slice(0, 1);
-}
-
-async function send() {
-  const chat = currentChat();
-  if (!chat) return;
-
-  const input = document.getElementById("input");
-  const userText = input.value.trim();
-  if (!userText) return;
-
-  const apiKey = localStorage.getItem(LS.key) || "";
-  const apiUrl = localStorage.getItem(LS.apiUrl) || DEFAULT_API_URL;
-  const model = localStorage.getItem(LS.model) || DEFAULT_MODEL;
-
-  if (!apiKey) {
-    alert("Ajoute d'abord ta clé API dans Réglages.");
-    setView("settings");
-    return;
-  }
-
-  const activeRoles = getActiveRolesForChat(chat);
-  if (!activeRoles.length) {
-    alert("Aucun rôle actif dans ce projet. Coche au moins un rôle dans Projets.");
-    return;
-  }
-
-  const sendBtn = document.getElementById("sendBtn");
-  const status = document.getElementById("status");
-  sendBtn.disabled = true;
-
-  chat.messages.push({ role: "user", content: userText });
-  if (chat.title === "Nouveau chat") chat.title = userText.slice(0, 40) || "Chat";
-  input.value = "";
-  saveAll();
-  renderAll();
-
-  // Le registre permet d'ajouter plus tard d'autres API compatibles OpenAI.
-  const providers = {
-    groq: { endpoint: DEFAULT_API_URL },
-    "openai-compatible": { endpoint: apiUrl }
-  };
-  const provider = localStorage.getItem(LS.provider) || "groq";
-  const endpoint = provider === "groq" ? DEFAULT_API_URL : (providers[provider]?.endpoint || apiUrl);
-
-  const priorMessages = (chat.messages || [])
-    .filter(m => m.role === "user" || m.role === "assistant")
-    .slice(-12)
-    .map(m => ({ role: m.role, content: m.content || "" }));
-
-  let previousRoleOutput = "";
-  try {
-    for (const roleItem of activeRoles) {
-      status.textContent = "Traitement : " + roleItem.name + "...";
-      const systemPrompt = roleItem.prompt +
-        (previousRoleOutput ? "\n\nTravail précédent d'un autre rôle :\n" + previousRoleOutput : "");
-
-      const payloadMessages = [
-        { role: "system", content: systemPrompt },
-        ...priorMessages.slice(0, -1),
-        { role: "user", content: userText }
-      ];
-
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + apiKey
-        },
-        body: JSON.stringify({
-          model: model,
-          messages: payloadMessages,
-          temperature: 0.7
-        })
-      });
-
-      let data = {};
-      try { data = await response.json(); } catch (_) {}
-
-      if (!response.ok) {
-        const apiMessage = data?.error?.message || data?.message || ("Erreur HTTP " + response.status);
-        throw new Error(apiMessage);
-      }
-
-      const output = data?.choices?.[0]?.message?.content;
-      if (!output) throw new Error("L'API a répondu, mais aucun texte n'a été reçu.");
-
-      chat.messages.push({ role: roleItem.name, content: output });
-      previousRoleOutput = output;
-      saveAll();
-      renderMessages();
-    }
-    status.textContent = "Terminé.";
-  } catch (error) {
-    const message = error && error.message ? error.message : "Erreur inconnue";
-    chat.messages.push({
-      role: "assistant",
-      content: "Impossible de contacter l'API : " + message +
-        "\n\nVérifie la clé, le modèle, l'adresse API et les restrictions réseau du Chromebook."
-    });
-    saveAll();
-    renderMessages();
-    status.textContent = "Échec de la requête.";
-  } finally {
-    sendBtn.disabled = false;
-    renderChatList();
-  }
-}
-
-document.querySelectorAll("nav button").forEach(btn => {
-  btn.onclick = () => setView(btn.dataset.view);
-});
-
-document.getElementById("newChat").onclick = () => {
-  const c = createChat();
-  chats.unshift(c);
-  currentChatId = c.id;
-  saveAll();
-  renderAll();
-};
-
-document.getElementById("renameChatBtn").onclick = () => {
-  const chat = currentChat();
-  if (!chat) return;
-  const name = prompt("Nouveau nom du chat :", chat.title || "Chat");
-  if (name && name.trim()) {
-    chat.title = name.trim().slice(0, 80);
-    saveAll();
-    renderAll();
-  }
-};
-
-document.getElementById("projectSelect").onchange = () => {
-  const chat = currentChat();
-  if (!chat) return;
-  chat.projectId = document.getElementById("projectSelect").value;
-  saveAll();
-};
-
-document.getElementById("addRoleBtn").onclick = () => {
-  roles.push({
-    id: uid(),
-    name: "Nouveau rôle",
-    prompt: "Tu es un nouveau rôle. Réponds en français."
-  });
-  saveAll();
-  renderAll();
-};
-
-document.getElementById("addProjectBtn").onclick = () => {
-  projects.push({
-    id: uid(),
-    name: "Nouveau projet",
-    roleIds: roles.map(r => r.id)
-  });
-  saveAll();
-  renderAll();
-};
-
-document.getElementById("saveKeyBtn").onclick = () => {
-  localStorage.setItem(LS.key, document.getElementById("apiKey").value.trim());
-  localStorage.setItem(LS.apiUrl, document.getElementById("apiUrl").value.trim() || DEFAULT_API_URL);
-  localStorage.setItem(LS.model, document.getElementById("defaultModel").value.trim() || DEFAULT_MODEL);
-  localStorage.setItem(LS.provider, document.getElementById("providerSelect").value);
-  localStorage.setItem(LS.multiRole, document.getElementById("multiRoleMode").checked ? "true" : "false");
-  alert("Réglages enregistrés.");
-};
-
-document.getElementById("loadModelBtn").onclick = () => {
-  const rawUrl = document.getElementById("modelUrl").value.trim();
-  if (!rawUrl) { alert("Colle une adresse HTTPS vers un fichier .glb ou .gltf."); return; }
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("Adresse non autorisée");
-    document.getElementById("viewer").src = parsed.href;
-  } catch (_) {
-    alert("Adresse invalide. Utilise une URL HTTP ou HTTPS directe vers le modèle 3D.");
-  }
-};
-
-document.getElementById("exportBtn").onclick = () => {
-  const chat = currentChat();
-  if (!chat) return;
-
-  const md = [
-    `# ${chat.title}`,
-    "",
-    ...(chat.messages || []).map(m => {
-      if (m.type === "image") return `![image](${m.url})\n\n${m.prompt || ""}`;
-      return `**${m.role}:** ${m.content || ""}`;
-    })
-  ].join("\n");
-
-  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `${chat.title || "chat"}.md`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-
-document.getElementById("exportTxtBtn").onclick = () => {
-  const chat = currentChat();
-  if (!chat) return;
-  const content = (chat.messages || []).map(m =>
-    (m.role === "user" ? "Vous" : m.role) + ": " + (m.content || m.prompt || m.url || "")
-  ).join("\n\n");
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = (chat.title || "conversation").replace(/[^a-z0-9_-]/gi, "_") + ".txt";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-
-// Sauvegarde portable : permet de transférer manuellement les conversations entre ordinateurs.
-document.getElementById("backupBtn").onclick = () => {
-  const backup = {
-    app: "Aelys AI",
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    chats, roles, projects, currentChatId
-  };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "aelys-ai-sauvegarde.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-document.getElementById("restoreBtn").onclick = () => document.getElementById("restoreFile").click();
-document.getElementById("restoreFile").onchange = async (event) => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (!Array.isArray(data.chats) || !Array.isArray(data.roles) || !Array.isArray(data.projects)) {
-      throw new Error("Ce fichier ne contient pas une sauvegarde Aelys AI valide.");
-    }
-    if (!confirm("Importer cette sauvegarde remplacera les conversations, rôles et projets présents sur cet ordinateur. Continuer ?")) return;
-    chats = data.chats;
-    roles = data.roles;
-    projects = data.projects;
-    currentChatId = data.currentChatId || chats[0]?.id || "";
-    ensureData();
-    saveAll();
-    renderAll();
-    alert("Sauvegarde importée dans Aelys AI.");
-  } catch (error) {
-    alert("Import impossible : " + (error.message || "fichier invalide"));
-  } finally {
-    event.target.value = "";
-  }
-};
-document.getElementById("chatSearch").addEventListener("input", renderChatList);
-
-document.getElementById("sendBtn").onclick = send;
-document.getElementById("input").addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    send();
-  }
-});
-
-document.getElementById("imgBtn").onclick = () => {
-  const chat = currentChat();
-  const prompt = document.getElementById("imgPrompt").value.trim();
-  if (!chat || !prompt) return;
-
-  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt);
-  chat.messages.push({ role: "assistant", type: "image", url, prompt });
-  document.getElementById("imgPrompt").value = "";
-  saveAll();
-  renderMessages();
-};
-
-document.getElementById("signInBtn").onclick = () => signInOrSignUp("signin");
-document.getElementById("signUpBtn").onclick = () => signInOrSignUp("signup");
-document.getElementById("signOutBtn").onclick = async () => {
-  if (!supabaseClient) return;
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) setCloudStatus("Déconnexion impossible : " + error.message, true);
-  else { cloudUser = null; updateAuthControls(); }
-};
-
-renderAll();
-initializeCloud();
+function currentChat(){return chats.find(c=>c.id===currentChatId)}
+function saveLocal(){const chat=currentChat();if(chat)chat.updatedAt=Date.now();write(KEYS.chats,chats);write(KEYS.roles,roles);write(KEYS.projects,projects);localStorage.setItem(KEYS.current,currentChatId);if(user)queueCloudSave()}
+let cloudTimer=null,cloudBusy=false;
+function status(id,msg,error=false){const el=$(id);if(el){el.textContent=msg;el.classList.toggle('danger-text',!!error)}}
+function queueCloudSave(){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>syncCloud().catch(e=>status('cloudStatus','Synchronisation impossible : '+e.message,true)),700)}
+async function syncCloud(){if(!supa||!user||cloudBusy)return;cloudBusy=true;try{
+ const {data:tombstones,error:tombError}=await supa.from('conversation_tombstones').select('conversation_id').eq('user_id',user.id);if(tombError)throw tombError;const deletedIds=new Set((tombstones||[]).map(t=>t.conversation_id));chats=chats.filter(c=>!deletedIds.has(c.id));const rows=chats.map(c=>{if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(c.id)){const old=c.id;c.id=uid();if(currentChatId===old)currentChatId=c.id}return{id:c.id,user_id:user.id,title:c.title||'Conversation',messages:c.messages||[],project_id:c.projectId||null,created_at:new Date(Number(c.createdAt)||Date.now()).toISOString(),updated_at:new Date(Number(c.updatedAt)||Number(c.createdAt)||Date.now()).toISOString()}});
+ if(rows.length){const {error}=await supa.from('conversations').upsert(rows,{onConflict:'id'});if(error)throw error}
+ const {error:wsError}=await supa.from('user_workspaces').upsert({user_id:user.id,roles,projects,settings,team_settings:teamSettings,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(wsError)throw wsError;
+ status('cloudStatus',`Synchronisé — ${rows.length} conversation(s) et espace de travail sauvegardés.`);$('connectionText').textContent='Synchronisé';$('connectionDot').classList.add('ok');
+ }finally{cloudBusy=false}}
+async function loadCloud(){if(!supa||!user)return;status('cloudStatus','Récupération des données en ligne…');try{
+ const [{data:remote,error},{data:ws,error:wsError},{data:tombstones,error:tombError}]=await Promise.all([supa.from('conversations').select('id,title,messages,project_id,created_at,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}),supa.from('user_workspaces').select('roles,projects,settings,team_settings,updated_at').eq('user_id',user.id).maybeSingle(),supa.from('conversation_tombstones').select('conversation_id').eq('user_id',user.id)]);if(error)throw error;if(wsError)throw wsError;if(tombError)throw tombError;
+ const deletedIds=new Set((tombstones||[]).map(t=>t.conversation_id));const map=new Map(chats.filter(c=>!deletedIds.has(c.id)).map(c=>[c.id,c]));for(const row of(remote||[]).filter(r=>!deletedIds.has(r.id))){const local=map.get(row.id),rt=Date.parse(row.updated_at||row.created_at)||0,lt=Number(local?.updatedAt||local?.createdAt)||0;if(!local||rt>=lt)map.set(row.id,{id:row.id,title:row.title||'Conversation',messages:row.messages||[],projectId:row.project_id||null,createdAt:Date.parse(row.created_at)||Date.now(),updatedAt:rt})}
+ chats=[...map.values()].sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt));if(ws){if(Array.isArray(ws.roles)&&ws.roles.length)roles=ws.roles;if(Array.isArray(ws.projects)&&ws.projects.length)projects=ws.projects;if(ws.settings)settings={...settings,...ws.settings};if(ws.team_settings)teamSettings={...teamSettings,...ws.team_settings}}
+ ensureData();write(KEYS.chats,chats);write(KEYS.roles,roles);write(KEYS.projects,projects);write(KEYS.settings,settings);write(KEYS.team,teamSettings);localStorage.setItem(KEYS.current,currentChatId);renderAll();await syncCloud();
+ }catch(e){status('cloudStatus','Erreur de synchronisation : '+e.message,true)}}
+async function initSupabase(){if(!window.supabase?.createClient){status('cloudStatus','Bibliothèque Supabase non chargée.',true);return}supa=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await supa.auth.getSession();if(error)status('cloudStatus',error.message,true);user=data?.session?.user||null;updateAccount();if(user){await loadCloud();await refreshProviders();await loadLibrary()}supa.auth.onAuthStateChange((_event,session)=>{const next=session?.user||null;const changed=next?.id!==user?.id;user=next;updateAccount();if(changed&&user)setTimeout(async()=>{await loadCloud();await refreshProviders();await loadLibrary()},0)})}
+function updateAccount(){const connected=!!user;$('signInBtn').classList.toggle('hide',connected);$('signUpBtn').classList.toggle('hide',connected);$('signOutBtn').classList.toggle('hide',!connected);$('authEmail').value=connected?(user.email||''):'';$('authPassword').value='';$('avatar').textContent=connected?(user.email||'A').slice(0,1).toUpperCase():'A';$('connectionText').textContent=connected?'Connecté':'Mode local';$('connectionDot').classList.toggle('ok',connected);if(!connected)status('cloudStatus','Non connecté. Les données restent sur cet appareil.')} 
+async function auth(mode){if(!supa){status('cloudStatus','Supabase est indisponible.',true);return}const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<6){status('cloudStatus','Saisis un e-mail et un mot de passe de 6 caractères minimum.',true);return}status('cloudStatus',mode==='signup'?'Création du compte…':'Connexion…');const res=mode==='signup'?await supa.auth.signUp({email,password}):await supa.auth.signInWithPassword({email,password});if(res.error){status('cloudStatus',res.error.message,true);return}user=res.data.user||res.data.session?.user||null;updateAccount();if(mode==='signup'&&!res.data.session){status('cloudStatus','Compte créé. Confirme ton adresse e-mail, puis connecte-toi.');return}if(user){await loadCloud();await refreshProviders();await loadLibrary()}}
+function switchView(view){document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));const labels={chat:'Chat',atelier:'Atelier',library:'Bibliothèque',roles:'Rôles',projects:'Projets',settings:'Réglages'};$('topTitle').textContent=labels[view]||'Aelys AI';if(view==='library')loadLibrary()}
+function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim()}
+function flattenSearchValue(value,depth=0){if(value==null||depth>5)return'';if(typeof value==='string'||typeof value==='number'||typeof value==='boolean')return String(value);if(Array.isArray(value))return value.map(v=>flattenSearchValue(v,depth+1)).join(' ');if(typeof value==='object'){return Object.entries(value).filter(([key])=>!['url','data','base64','image','blob','storage_path'].includes(String(key).toLowerCase())).map(([key,v])=>key+' '+flattenSearchValue(v,depth+1)).join(' ')}return''}
+function conversationSearchText(chat){const fields=[chat.title,chat.name,chat.subject,chat.projectName];for(const message of(chat.messages||[])){if(typeof message==='string'){fields.push(message);continue}if(!message||typeof message!=='object')continue;fields.push(message.content,message.text,message.prompt,message.providerLabel,message.provider,message.model,message.fileName,message.filename,message.title,message.parts,message.attachments)}return normalizeSearch(flattenSearchValue(fields))}
+function appendChatResults(list,found,query){list.innerHTML='';if(!found.length){const empty=document.createElement('div');empty.className='chat-empty';empty.textContent=query?'Aucune conversation ne correspond à cette recherche.':'Aucune conversation enregistrée pour le moment.';list.append(empty);return}found.forEach(c=>{const row=document.createElement('div');row.className='chat-item'+(c.id===currentChatId?' active':'');row.setAttribute('role','button');row.tabIndex=0;const title=document.createElement('div');title.className='chat-title';title.textContent=c.title||'Conversation';const del=document.createElement('button');del.className='chat-delete';del.textContent='×';del.title='Supprimer';del.setAttribute('aria-label','Supprimer '+(c.title||'la conversation'));const openChat=()=>{currentChatId=c.id;localStorage.setItem(KEYS.current,currentChatId);$('mobileHistoryPanel').classList.add('hide');$('mobileHistoryToggle').setAttribute('aria-expanded','false');renderAll()};row.append(title,del);row.addEventListener('click',openChat);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat()}});del.addEventListener('click',e=>{e.stopPropagation();deleteChat(c.id)});list.append(row)})}
+function renderChats(){const desktopInput=$('chatSearch'),mobileInput=$('chatSearchMobile');const query=desktopInput.value||mobileInput.value||'';if(desktopInput.value!==query)desktopInput.value=query;if(mobileInput.value!==query)mobileInput.value=query;const normalized=normalizeSearch(query);const found=chats.filter(c=>!normalized||conversationSearchText(c).includes(normalized));$('chatCount').textContent=String(found.length);appendChatResults($('chatList'),found,normalized);$('mobileChatList').innerHTML='';appendChatResults($('mobileChatList'),found,normalized);$('chatCount').textContent=String(found.length);}
+function renderMessages(){const box=$('messages'),chat=currentChat();box.innerHTML='';$('chatTitle').textContent=chat?.title||'Nouvelle conversation';if(!chat?.messages?.length){const welcome=document.createElement('div');welcome.className='welcome';welcome.innerHTML='<div class="welcome-mark">A</div><h2>Que souhaites-tu explorer ?</h2><p>Discute avec une IA, lance une analyse approfondie ou fais travailler plusieurs modèles ensemble. Tes créations peuvent être conservées séparément de tes chats.</p>';box.append(welcome);return}chat.messages.forEach(m=>{const card=document.createElement('article');card.className='message '+(m.role==='user'?'user':'assistant');const head=document.createElement('div');head.className='message-head';head.textContent=m.role==='user'?'VOUS':(m.providerLabel||m.role||'AELYS');const body=document.createElement('div');body.className='message-body';if(m.type==='image'&&m.url){const img=document.createElement('img');img.src=m.url;img.alt=m.prompt||'Image générée';img.loading='lazy';card.append(head,img);if(m.prompt){const p=document.createElement('div');p.className='message-body';p.textContent=m.prompt;card.append(p)}}else{body.textContent=m.content||'';card.append(head,body)}if(m.model||m.mode){const meta=document.createElement('div');meta.className='message-meta';meta.textContent=[m.model,m.mode==='analysis'?'Analyse':m.mode==='team'?'Équipe':null].filter(Boolean).join(' · ');card.append(meta)}box.append(card)});box.scrollTop=box.scrollHeight}
+function renderRoles(){const box=$('rolesList');box.innerHTML='';roles.forEach((r,i)=>{const card=document.createElement('div');card.className='card role-card stack';const name=document.createElement('input');name.className='field';name.value=r.name;name.setAttribute('aria-label','Nom du rôle');const prompt=document.createElement('textarea');prompt.className='textarea';prompt.rows=4;prompt.value=r.prompt;const del=document.createElement('button');del.className='btn danger';del.textContent='Supprimer ce rôle';name.addEventListener('input',()=>{r.name=name.value;saveLocal()});prompt.addEventListener('input',()=>{r.prompt=prompt.value;saveLocal()});del.onclick=()=>{roles.splice(i,1);projects.forEach(p=>p.roleIds=p.roleIds.filter(id=>id!==r.id));if(!roles.length)roles=defaultRoles.map(([n,p])=>({id:uid(),name:n,prompt:p}));saveLocal();renderRoles();renderProjects()};card.append(name,prompt,del);box.append(card)})}
+function renderProjects(){const box=$('projectsList');box.innerHTML='';projects.forEach((p,i)=>{const card=document.createElement('div');card.className='card stack';const name=document.createElement('input');name.className='field';name.value=p.name;name.addEventListener('input',()=>{p.name=name.value;saveLocal()});const checks=document.createElement('div');checks.className='team-picks';roles.forEach(r=>{const label=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=p.roleIds.includes(r.id);cb.onchange=()=>{p.roleIds=cb.checked?[...new Set([...p.roleIds,r.id])]:p.roleIds.filter(x=>x!==r.id);saveLocal()};label.append(cb,document.createTextNode(' '+r.name));checks.append(label)});const del=document.createElement('button');del.className='btn danger';del.textContent='Supprimer le projet';del.onclick=()=>{projects.splice(i,1);if(!projects.length)projects=[makeProject()];chats.forEach(c=>{if(c.projectId===p.id)c.projectId=projects[0].id});saveLocal();renderProjects()};card.append(name,checks,del);box.append(card)})}
+function renderSettings(){ $('legacyKeyNotice').classList.toggle('hide',!localStorage.getItem('mr_apiKey'));$('settingsProvider').value=settings.provider||'openai';$('settingsModel').value=settings.model||DEFAULT_MODELS[settings.provider||'openai'];$('providerSelect').value=settings.provider||'openai';$('modelSelect').value=settings.model||DEFAULT_MODELS[settings.provider||'openai'];$('teamSynthesis').checked=teamSettings.synthesis!==false;const target=$('teamSettings');target.innerHTML='';PROVIDERS.forEach(([id,label])=>{const l=document.createElement('label');l.className='file-row';const cb=document.createElement('input');cb.type='checkbox';cb.value=id;cb.checked=teamSettings.providers.includes(id);const text=document.createElement('span');text.className='file-name';text.textContent=label;l.append(cb,text);target.append(l)})}
+function renderAll(){renderChats();renderMessages();renderRoles();renderProjects();renderSettings()}
+async function deleteChat(id){const chat=chats.find(c=>c.id===id);if(!confirm(`Supprimer « ${chat?.title||'cette conversation'} » ? Cette suppression sera synchronisée dans le cloud.`))return;chats=chats.filter(c=>c.id!==id);if(!chats.length)chats=[makeChat()];if(currentChatId===id)currentChatId=chats[0].id;saveLocal();renderAll();if(supa&&user){const {error:tombError}=await supa.from('conversation_tombstones').upsert({user_id:user.id,conversation_id:id,deleted_at:new Date().toISOString()},{onConflict:'user_id,conversation_id'});if(tombError){status('cloudStatus','Impossible de propager la suppression : '+tombError.message,true);return}const {error}=await supa.from('conversations').delete().eq('id',id).eq('user_id',user.id);if(error)status('cloudStatus','Suppression cloud à vérifier : '+error.message,true)}}
+function setMode(mode){activeMode=mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('teamPicker').classList.toggle('hide',mode!=='team');}
+async function refreshProviders(){if(!user)return;try{const result=await callGateway({action:'providers'});providersStatus=result.providers||{};renderProviderStatus();renderTeamPicker()}catch(e){status('cloudStatus','Connexion au backend IA impossible : '+e.message,true)}}
+async function callGateway(payload){if(!supa||!user)throw new Error('Connecte-toi à ton compte Aelys pour utiliser le backend IA.');const {data:{session}}=await supa.auth.getSession();if(!session?.access_token)throw new Error('Session expirée : reconnecte-toi.');const response=await fetch(EDGE_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_PUBLIC_KEY},body:JSON.stringify(payload)});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||`Erreur du backend (${response.status})`);return data}
+function renderProviderStatus(){const box=$('providerStatus');box.innerHTML='';PROVIDERS.forEach(([id,label])=>{const row=document.createElement('div');row.className='provider-row';const name=document.createElement('div');name.className='provider-name';name.textContent=label;const detail=document.createElement('span');detail.className='provider-status';const active=!!providersStatus[id];detail.textContent=active?'Clé configurée':'Clé manquante';const chip=document.createElement('span');chip.className='status-chip'+(active?' ok':'');chip.textContent=active?'Prêt':'Inactif';row.append(name,detail,chip);box.append(row)})}
+function renderTeamPicker(){const box=$('teamPicker');box.innerHTML='';PROVIDERS.filter(p=>providersStatus[p[0]]).forEach(([id,label])=>{const l=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.value=id;cb.checked=teamSettings.providers.includes(id);l.append(cb,document.createTextNode(' '+label));box.append(l)});if(!box.children.length)box.textContent='Aucun fournisseur configuré.'}
+function systemPrompt(mode){const base='Tu es Aelys AI, un assistant fiable et utile. Réponds en français sauf demande contraire. Sois clair, précis et honnête. Ne prétends pas avoir effectué une action ou vérifié une source si ce n’est pas le cas.';if(mode==='analysis')return base+'\n\nMODE ANALYSE APPROFONDIE : traite la demande avec méthode. Structure la réponse en objectif, éléments établis, analyse, hypothèses et incertitudes, limites, conclusion et prochaines étapes. Signale les données manquantes. Distingue clairement faits et interprétations. N’invente jamais de références.';const chat=currentChat(),project=projects.find(p=>p.id===chat?.projectId)||projects[0],active=(project?.roleIds||[]).map(id=>roles.find(r=>r.id===id)).filter(Boolean);if(active.length===1)return base+'\n\nRôle à appliquer : '+active[0].name+'. '+active[0].prompt;return base}
+async function send(){if(sending)return;const input=$('input'),text=input.value.trim();if(!text)return;const chat=currentChat();if(!chat)return;if(!user){status('chatStatus','Connecte-toi dans Réglages pour utiliser les fournisseurs IA.',true);switchView('settings');return}const provider=$('providerSelect').value,model=$('modelSelect').value.trim()||DEFAULT_MODELS[provider];const selected=activeMode==='team'?[...$('teamPicker').querySelectorAll('input:checked')].map(cb=>cb.value):[];if(activeMode==='team'&&!selected.length){status('chatStatus','Sélectionne au moins une IA configurée dans le mode Équipe.',true);return}const prompt=text;input.value='';input.style.height='auto';chat.messages.push({role:'user',content:prompt});if(chat.title==='Nouvelle conversation')chat.title=prompt.slice(0,48);saveLocal();renderMessages();sending=true;$('sendBtn').disabled=true;status('chatStatus',activeMode==='analysis'?'Analyse en cours…':activeMode==='team'?'Les IA de l’équipe travaillent…':'Réponse en cours…');try{
+ const history=chat.messages.filter(m=>m.role==='user'||m.role==='assistant').slice(-24).map(m=>({role:m.role,content:m.content||''}));
+ if(activeMode==='team'){
+  const team=selected.map(id=>({provider:id,model:id===provider?model:DEFAULT_MODELS[id]}));const result=await callGateway({action:'team',messages:history,system:systemPrompt('chat'),team,synthesize:teamSettings.synthesis!==false,synthesisProvider:provider,synthesisModel:model});
+  for(const item of(result.outputs||[])){if(item.error){chat.messages.push({role:'assistant',providerLabel:(PROVIDERS.find(x=>x[0]===item.provider)||[])[1]||item.provider,model:item.model,content:'Erreur : '+item.error,mode:'team'})}else chat.messages.push({role:'assistant',provider:item.provider,providerLabel:(PROVIDERS.find(x=>x[0]===item.provider)||[])[1]||item.provider,model:item.model,content:item.text,mode:'team'})}
+  if(result.synthesis)chat.messages.push({role:'assistant',provider:provider,providerLabel:'Synthèse · '+((PROVIDERS.find(x=>x[0]===provider)||[])[1]||provider),model:model,content:result.synthesis,mode:'team'});
+ }else{
+  const result=await callGateway({action:'chat',provider,model,messages:history,system:systemPrompt(activeMode),temperature:0.7});chat.messages.push({role:'assistant',provider,providerLabel:(PROVIDERS.find(x=>x[0]===provider)||[])[1]||provider,model,content:result.text,mode:activeMode})
+ }
+ status('chatStatus','Réponse reçue.');
+ }catch(e){chat.messages.push({role:'assistant',providerLabel:'Aelys · erreur',content:'Je n’ai pas pu obtenir de réponse.\n\n'+e.message+'\n\nVérifie la connexion, la configuration du fournisseur et le nom du modèle.',mode:activeMode});status('chatStatus','La requête a échoué.',true)}finally{saveLocal();renderMessages();renderChats();sending=false;$('sendBtn').disabled=false}}
+function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function exportCurrent(){const c=currentChat();if(!c)return;const content=[`# ${c.title}`,'',...(c.messages||[]).map(m=>`## ${m.role==='user'?'Vous':m.providerLabel||m.role}\n\n${m.content||m.prompt||m.url||''}`)].join('\n\n');download((c.title||'aelys-chat').replace(/[^a-z0-9_-]/gi,'_')+'.md',new Blob([content],{type:'text/markdown;charset=utf-8'}))}
+function exportBackup(){download('aelys-ai-sauvegarde.json',new Blob([JSON.stringify({app:'Aelys AI',version:2,exportedAt:new Date().toISOString(),chats,roles,projects,currentChatId,settings,teamSettings},null,2)],{type:'application/json'}))}
+async function restoreBackup(file){try{const data=JSON.parse(await file.text());if(!Array.isArray(data.chats)||!Array.isArray(data.roles)||!Array.isArray(data.projects))throw new Error('Sauvegarde Aelys invalide.');if(!confirm('Fusionner cette sauvegarde avec les données de cet appareil ?'))return;const map=new Map(chats.map(c=>[c.id,c]));data.chats.forEach(c=>map.set(c.id,c));chats=[...map.values()];roles=data.roles;projects=data.projects;settings={...settings,...(data.settings||{})};teamSettings={...teamSettings,...(data.teamSettings||{})};currentChatId=data.currentChatId||chats[0]?.id;ensureData();saveLocal();renderAll();status('cloudStatus','Sauvegarde importée.');}catch(e){alert('Import impossible : '+e.message)}}
+async function saveCreation({title,kind,content='',blob=null,fileName='',mimeType=''}){const id=uid();let storagePath=null,remoteUrl=null;if(user&&supa){try{if(blob){const ext=(fileName.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';storagePath=`${user.id}/${id}/${id}.${ext}`;const {error}=await supa.storage.from(BUCKET).upload(storagePath,blob,{contentType:mimeType||blob.type||'application/octet-stream',upsert:false});if(error)throw error}else if(content){const b=new Blob([content],{type:mimeType||'text/plain;charset=utf-8'});storagePath=`${user.id}/${id}/${id}.txt`;const {error}=await supa.storage.from(BUCKET).upload(storagePath,b,{contentType:b.type,upsert:false});if(error)throw error}const {error:metaError}=await supa.from('aelys_creations').insert({id,user_id:user.id,title,kind,storage_path:storagePath,content:storagePath?null:content,metadata:{fileName,mimeType}});if(metaError)throw metaError;}catch(e){status('atelierStatus','Enregistrement cloud impossible : '+e.message,true);return null}}else{let localContent=content;if(blob){if(blob.size>2_500_000){status('atelierStatus','Ce fichier est trop volumineux pour le stockage local. Connecte-toi pour l’archiver dans le cloud.',true);return null}localContent=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Lecture du fichier impossible.'));reader.readAsDataURL(blob)})}const local=read(KEYS.creations,[]);local.unshift({id,title,kind,content:localContent,fileName,mimeType,created_at:new Date().toISOString()});write(KEYS.creations,local)}status('atelierStatus',user?'Création enregistrée dans la bibliothèque.':'Création enregistrée localement. Connecte-toi pour la synchroniser.');return id}
+async function loadLibrary(){const grid=$('libraryGrid');if(!grid)return;grid.innerHTML='';let items=[];if(user&&supa){const {data,error}=await supa.from('aelys_creations').select('*').eq('user_id',user.id).order('created_at',{ascending:false});if(error){grid.innerHTML='<div class="empty">Impossible de charger la bibliothèque : '+escapeHtml(error.message)+'</div>';return}items=data||[]}else items=read(KEYS.creations,[]);if(!items.length){grid.innerHTML='<div class="empty">Aucune création pour le moment. Utilise l’Atelier ou le bouton Image dans le chat.</div>';return}for(const item of items){let url=null;if(user&&supa&&item.storage_path){const {data}=await supa.storage.from(BUCKET).createSignedUrl(item.storage_path,3600);url=data?.signedUrl||null}else if(item.content?.startsWith('http')||item.content?.startsWith('data:'))url=item.content;const card=document.createElement('article');card.className='artifact';const preview=document.createElement('div');preview.className='artifact-preview';if(item.kind==='image'&&url){const img=document.createElement('img');img.src=url;img.alt=item.title;preview.append(img)}else preview.textContent=({image:'▧',pdf:'▤',html:'⌘',code:'</>',text:'¶'})[item.kind]||'▧';const info=document.createElement('div');info.className='artifact-info';const title=document.createElement('div');title.className='artifact-title';title.textContent=item.title;const kind=document.createElement('div');kind.className='artifact-kind';kind.textContent=(item.kind||'fichier')+' · '+new Date(item.created_at||Date.now()).toLocaleDateString('fr-FR');const actions=document.createElement('div');actions.className='artifact-actions';if(url){const open=document.createElement('button');open.className='btn small';open.textContent='Ouvrir';open.onclick=()=>window.open(url,'_blank','noopener');actions.append(open)}const del=document.createElement('button');del.className='btn small danger';del.textContent='Supprimer';del.onclick=async()=>{if(!confirm('Supprimer cette création ?'))return;if(user&&supa){if(item.storage_path)await supa.storage.from(BUCKET).remove([item.storage_path]);await supa.from('aelys_creations').delete().eq('id',item.id).eq('user_id',user.id)}else write(KEYS.creations,read(KEYS.creations,[]).filter(x=>x.id!==item.id));loadLibrary()};actions.append(del);info.append(title,kind,actions);card.append(preview,info);grid.append(card)}}
+function previewArtifact(){const type=$('artifactType').value,content=$('artifactEditor').value,frame=$('artifactPreview');if(type==='html'){frame.srcdoc=content}else if(type==='text'||type==='json'){frame.srcdoc='<pre style="white-space:pre-wrap;font:14px/1.6 system-ui;padding:20px;color:#20283a">'+escapeHtml(content)+'</pre>'}else{frame.srcdoc='<pre style="white-space:pre-wrap;font:13px/1.6 monospace;padding:20px;color:#20283a">'+escapeHtml(content)+'</pre>'}}
+async function saveEditor(){const content=$('artifactEditor').value;if(!content.trim()){status('atelierStatus','Il n’y a rien à enregistrer.',true);return}const type=$('artifactType').value;await saveCreation({title:$('artifactTitle').value.trim()||'Création sans titre',kind:type==='html'?'html':type==='code'?'code':'text',content,mimeType:type==='html'?'text/html':type==='json'?'application/json':'text/plain'});loadLibrary()}
+async function handleFiles(files,container){for(const file of files){const isText=/\.(txt|md|csv|json|html|css|js|ts|py|xml|svg)$/i.test(file.name);if(isText&&file.size<2_000_000){const text=await file.text();if(container==='atelier'){$('artifactTitle').value=file.name;$('artifactEditor').value=text;$('artifactType').value=/\.html?$/i.test(file.name)?'html':/\.json$/i.test(file.name)?'json':'code';previewArtifact()}}const kind=file.type.startsWith('image/')?'image':file.type==='application/pdf'?'pdf':isText?'code':'file';const id=await saveCreation({title:file.name,kind,blob:file,fileName:file.name,mimeType:file.type||'application/octet-stream'});const row=document.createElement('div');row.className='file-row';const name=document.createElement('span');name.className='file-name';name.textContent=file.name+' · '+Math.round(file.size/1024)+' Ko';const st=document.createElement('span');st.className='hint';st.textContent=id?'Enregistré':'Non enregistré';row.append(name,st);$('atelierFiles').append(row)}loadLibrary()}
+async function generateImage(){const prompt=$('input').value.trim();if(!prompt)return;const chat=currentChat();if(!chat)return;$('input').value='';chat.messages.push({role:'user',content:'Créer une image : '+prompt});const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true';chat.messages.push({role:'assistant',type:'image',url,prompt,providerLabel:'Générateur d’image'});saveLocal();renderMessages();try{const res=await fetch(url);if(!res.ok)throw new Error('Service image indisponible');const blob=await res.blob();const saved=await saveCreation({title:'Image — '+prompt.slice(0,45),kind:'image',blob,fileName:'aelys-image.png',mimeType:blob.type||'image/png'});if(!saved)status('chatStatus','Image affichée, mais pas encore conservée dans la bibliothèque.',true);else status('chatStatus','Image générée et ajoutée à la bibliothèque.')}catch(e){status('chatStatus','Image affichée via le service externe ; son archivage automatique a échoué. '+e.message,true)}}
+// Events
+$('newChat').onclick=()=>{const c=makeChat();chats.unshift(c);currentChatId=c.id;saveLocal();renderAll();switchView('chat')};document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('sendBtn').onclick=send;$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});$('input').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,180)+'px'});$('providerSelect').onchange=()=>{$('modelSelect').value=DEFAULT_MODELS[$('providerSelect').value]||'';settings.provider=$('providerSelect').value;settings.model=$('modelSelect').value;write(KEYS.settings,settings)};$('modelSelect').onchange=()=>{settings.model=$('modelSelect').value;write(KEYS.settings,settings)};
+$('renameChatBtn').onclick=()=>{const c=currentChat(),n=prompt('Nom de la conversation :',c?.title||'');if(n?.trim()){c.title=n.trim().slice(0,90);saveLocal();renderAll()}};$('chatSearch').oninput=()=>{ $('chatSearchMobile').value=$('chatSearch').value;renderChats() };$('chatSearchMobile').oninput=()=>{ $('chatSearch').value=$('chatSearchMobile').value;renderChats() };$('mobileHistoryToggle').onclick=()=>{const panel=$('mobileHistoryPanel'),open=panel.classList.contains('hide');panel.classList.toggle('hide',!open);$('mobileHistoryToggle').setAttribute('aria-expanded',String(open));if(open){renderChats();$('chatSearchMobile').focus()}};$('addRoleBtn').onclick=()=>{roles.push({id:uid(),name:'Nouveau rôle',prompt:'Tu es un assistant spécialisé. Réponds en français.'});saveLocal();renderRoles()};$('addProjectBtn').onclick=()=>{projects.push({id:uid(),name:'Nouveau projet',roleIds:roles.map(r=>r.id)});saveLocal();renderProjects()};
+$('clearLegacyKeyBtn').onclick=()=>{localStorage.removeItem('mr_apiKey');$('legacyKeyNotice').classList.add('hide');status('cloudStatus','Ancienne clé locale effacée du navigateur.')};$('signInBtn').onclick=()=>auth('signin');$('signUpBtn').onclick=()=>auth('signup');$('signOutBtn').onclick=async()=>{if(supa){const {error}=await supa.auth.signOut();if(error)status('cloudStatus',error.message,true);user=null;updateAccount()}};$('refreshProvidersBtn').onclick=refreshProviders;$('settingsProvider').onchange=()=>{$('settingsModel').value=DEFAULT_MODELS[$('settingsProvider').value]};$('saveSettingsBtn').onclick=()=>{settings={...settings,provider:$('settingsProvider').value,model:$('settingsModel').value.trim()||DEFAULT_MODELS[$('settingsProvider').value]};write(KEYS.settings,settings);$('providerSelect').value=settings.provider;$('modelSelect').value=settings.model;status('cloudStatus','Préférences enregistrées.');if(user)queueCloudSave()};$('saveTeamBtn').onclick=()=>{teamSettings={providers:[...$('teamSettings').querySelectorAll('input:checked')].map(x=>x.value),synthesis:$('teamSynthesis').checked};write(KEYS.team,teamSettings);if(user)queueCloudSave();renderSettings()};
+$('attachBtn').onclick=()=>$('chatFile').click();$('chatFile').onchange=async e=>{const files=[...e.target.files];if(files.length){await handleFiles(files,'chat');$('attachmentLabel').textContent=files.length+' fichier(s) archivé(s)'}e.target.value=''};$('imageModeBtn').onclick=generateImage;
+$('atelierFilesBtn').onclick=()=>$('atelierFilesInput').click();$('atelierFilesInput').onchange=async e=>{await handleFiles([...e.target.files],'atelier');e.target.value=''};$('previewArtifactBtn').onclick=previewArtifact;$('saveArtifactBtn').onclick=saveEditor;$('downloadArtifactBtn').onclick=()=>download(($('artifactTitle').value||'creation')+'.'+({html:'html',json:'json',code:'txt',text:'md'}[$('artifactType').value]),new Blob([$('artifactEditor').value],{type:'text/plain;charset=utf-8'}));$('loadModelBtn').onclick=()=>{try{const u=new URL($('modelUrl').value.trim());if(!['https:','http:'].includes(u.protocol))throw new Error();$('viewer').src=u.href}catch{alert('Adresse invalide. Colle une URL HTTP ou HTTPS directe vers un fichier GLB/GLTF.')}};
+$('refreshLibraryBtn').onclick=loadLibrary;$('backupBtn').onclick=exportBackup;$('backupBtn2').onclick=exportBackup;$('exportChatBtn').onclick=exportCurrent;$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{if(e.target.files[0])await restoreBackup(e.target.files[0]);e.target.value=''};
+renderAll();setMode('chat');initSupabase();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
 </html>
