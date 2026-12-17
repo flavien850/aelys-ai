@@ -1,13 +1,13 @@
 {
-  "name": "Aelys AI",
-  "short_name": "Aelys",
+  "name": "Elunea",
+  "short_name": "Elunea",
   "description": "Espace personnel d'intelligence artificielle",
   "lang": "fr-FR",
   "start_url": "/aelys-ai/",
   "scope": "/aelys-ai/",
   "display": "standalone",
-  "background_color": "#0e111a",
-  "theme_color": "#10131e",
+  "background_color": "#ffffff",
+  "theme_color": "#f8f8fa",
   "icons": [
     { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
