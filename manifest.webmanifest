@@ -1,14 +1,14 @@
 {
-  "name": "Elunea",
+  "name": "Elunea — Studio multi-IA",
   "short_name": "Elunea",
-  "description": "Espace personnel d'intelligence artificielle",
-  "lang": "fr-FR",
-  "start_url": "/aelys-ai/",
-  "scope": "/aelys-ai/",
+  "description": "Espace de travail multi-IA et de création",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#f8f8fa",
+  "background_color": "#090b16",
+  "theme_color": "#090b16",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {"src":"./elunea-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
 }
