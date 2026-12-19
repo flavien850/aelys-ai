@@ -3,113 +3,41 @@
 @media(max-width:1100px){:root{--nav:220px}.main-area{padding-left:22px;padding-right:22px}.topbar{margin-left:-22px;margin-right:-22px;padding:0 22px}.metric-grid{grid-template-columns:repeat(2,1fr)}.agent-grid{grid-template-columns:repeat(3,1fr)}.orbital-art{right:2%;transform:translateY(-50%) scale(.82)}}
 @media(max-width:760px){.app-shell{display:block}.sidebar{position:fixed;left:0;top:0;width:min(84vw,285px);transform:translateX(-105%);transition:transform .22s;box-shadow:var(--shadow)}body.sidebar-open .sidebar{transform:translateX(0)}body.sidebar-open:after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:15}.mobile-only{display:block}.main-area{padding:0 13px 30px}.topbar{height:65px;margin:0 -13px 17px;padding:0 13px}.free-pill{font-size:8px}.hero-panel{min-height:300px;padding:25px 22px}.hero-copy{max-width:100%}.hero-copy h1{font-size:34px}.orbital-art{right:-85px;opacity:.22;transform:translateY(-50%) scale(.8)}.metric-grid{gap:8px}.metric-card{padding:12px 10px;gap:8px}.metric-card strong{font-size:18px}.metric-card small{font-size:8px}.home-columns,.studio-editor-grid,.settings-grid{grid-template-columns:1fr}.agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-grid{grid-template-columns:1fr}.chat-layout{height:calc(100dvh - 100px);min-height:470px}.chat-head{align-items:flex-start}.chat-head-actions{flex-direction:column}.chat-head .select-control{max-width:165px}.screen-intro h1{font-size:25px}.team-footer{align-items:flex-start;flex-direction:column}.project-file-row .text-control{flex-basis:100%}.preview-panel iframe{height:300px}model-viewer{height:350px}}
 @media(max-width:430px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-icon{width:28px;height:28px}.quick-grid{grid-template-columns:1fr}.agent-grid{grid-template-columns:1fr}.top-actions{gap:6px}.free-pill{max-width:143px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-head h2{font-size:16px}.chat-head-actions{gap:5px}.composer-note{display:none}.chat-messages{padding-top:8px}.message{padding:11px}.hero-actions .btn{font-size:9px;padding:9px 10px}}
-/* ELUNEA — correction du défilement sur ordinateur */
-@media (min-width: 861px) {
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
 
-  .app-shell {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .main-area {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    min-width: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .topbar {
-    flex: 0 0 auto;
-  }
-
-  .screen {
-    min-height: 0;
-    min-width: 0;
-  }
-
-  .screen.active {
-    flex: 1 1 auto;
-    min-height: 0;
-    min-width: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
-  }
-
-  #screen-chat.screen.active {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  #screen-chat .chat-layout {
-    flex: 1 1 auto;
-    min-height: 0;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  #screen-chat .chat-head,
-  #screen-chat #chatModeInfo,
-  #screen-chat .composer-wrap {
-    flex: 0 0 auto;
-  }
-
-  #screen-chat #chatMessages {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
-    scrollbar-gutter: stable;
-  }
-
-  .sidebar {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
-}
-/* ELUNEA — défilement isolé du Chat intelligent sur PC */
-@media (min-width: 861px) {
+/* ELUNEA V9 — mise en page fixe du Chat intelligent sur ordinateur */
+@media (min-width: 761px) {
+  html:has(#screen-chat.active),
   body:has(#screen-chat.active) {
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
   }
 
   body:has(#screen-chat.active) .app-shell {
     height: 100vh;
     height: 100dvh;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  body:has(#screen-chat.active) .sidebar {
+    height: 100%;
     max-height: 100vh;
     max-height: 100dvh;
-    width: 100%;
-    max-width: 100vw;
-    overflow: hidden;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 
   body:has(#screen-chat.active) .main-area {
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
     min-height: 0;
     min-width: 0;
     overflow: hidden;
+    padding-bottom: 16px;
   }
 
   body:has(#screen-chat.active) .topbar {
@@ -120,19 +48,19 @@
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
+    width: 100%;
     min-height: 0;
-    height: 0;
     min-width: 0;
     overflow: hidden;
-    box-sizing: border-box;
   }
 
   body:has(#screen-chat.active) #screen-chat .chat-layout {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
+    width: 100%;
+    height: auto;
     min-height: 0;
-    height: 0;
     min-width: 0;
     overflow: hidden;
   }
@@ -144,12 +72,11 @@
   }
 
   body:has(#screen-chat.active) #screen-chat #chatMessages {
-    display: block;
     flex: 1 1 0;
     min-height: 0;
-    height: 0;
-    overflow-y: auto;
+    height: auto;
     overflow-x: hidden;
+    overflow-y: auto;
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable;
   }
