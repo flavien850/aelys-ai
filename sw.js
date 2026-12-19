@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elunea-v9-shell-1';
+const CACHE_NAME = 'elunea-v9-shell-2';
 const SHELL = [
   './', './index.html', './elunea-v9.css', './elunea-v9.js',
   './manifest.webmanifest', './elunea-mark.svg', './favicon.ico',

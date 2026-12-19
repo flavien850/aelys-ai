@@ -5,6 +5,7 @@ const SUPABASE_URL = 'https://hfosegnpsqdpadtsrdcf.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_AZigMzMr9ikP29gkIs--rw_OWWPDxoo';
 const EDGE_URL = `${SUPABASE_URL}/functions/v1/ai-gateway`;
 const BUCKET = 'aelys-creations';
+const PING_ROUNDS_KEY = 'elunea_pingpong_rounds_v9';
 const STORE = {
   chats: 'mr_chats', current: 'mr_current', roles: 'mr_roles', projects: 'mr_projects',
   settings: 'aelys_settings_v2', team: 'aelys_team_v2', creations: 'aelys_creations_local',
@@ -319,7 +320,7 @@ async function sendChat() {
       if(!result.outputs?.length && !result.synthesis)throw new Error('Aucun spécialiste n’a pu répondre.');
     } else if(mode==='pingpong') {
       const selected=getSelectedAgents().slice(0,4); if(selected.length<2)throw new Error('Le ping-pong nécessite au moins deux spécialistes activés.');
-      const result=await gateway({action:'pingpong',messages:history,system:'Tu es un participant à un débat multi-IA. Réponds en français et fais progresser la réflexion.',participants:selected.map(agent=>({roleKey:agent.id,roleName:agent.name+' — '+agent.title,rolePrompt:agent.prompt,provider:'auto'})),rounds:4,synthesize:true});
+      const result=await gateway({action:'pingpong',messages:history,system:'Tu es un participant à un débat multi-IA. Réponds en français et fais progresser la réflexion.',participants:selected.map(agent=>({roleKey:agent.id,roleName:agent.name+' — '+agent.title,rolePrompt:agent.prompt,provider:'auto'})),rounds:Number($('chatPingRounds').value)||4,synthesize:true});
       for(const turn of result.turns||[]) addMessage('assistant',turn.text || turn.error || 'Tour indisponible.',{agentName:`${turn.roleName} · tour ${turn.round}`,provider:turn.provider,model:turn.model});
       if(result.synthesis)addMessage('assistant',result.synthesis,{agentName:'Elunea · Conclusion du débat',provider:result.synthesisProvider,model:result.synthesisModel});
       if(!result.turns?.length && !result.synthesis)throw new Error('Le débat n’a produit aucune contribution.');
@@ -484,7 +485,13 @@ function bindEvents() {
   $('chatList').addEventListener('click',event=>{const open=event.target.closest('[data-open-chat]');const remove=event.target.closest('[data-delete-chat]');if(open){currentChatId=open.dataset.openChat;renderMessages();renderChats();showView('chat');}if(remove)deleteChat(remove.dataset.deleteChat);});
   $('renameConversation').onclick=()=>{const chat=currentChat();const name=prompt('Nom de la conversation :',chat.title||'');if(name?.trim()){chat.title=name.trim().slice(0,90);chat.updatedAt=Date.now();saveLocal();renderMessages();saveCurrentChatToCloud().catch(console.warn);}};
   $('sidebarToggle').onclick=()=>document.body.classList.toggle('sidebar-open');$('topSettings').onclick=()=>showView('settings');
-  $('chatMode').onchange=()=>{const hints={chat:'Elunea sélectionne un fournisseur gratuit disponible.',team:'Jusqu’à cinq spécialistes contribuent en parallèle, puis une synthèse est préparée.',pingpong:'Deux à quatre rôles alternent les prises de parole ; chaque modèle lit les contributions précédentes.',analysis:'Une réponse structurée est demandée au moteur disponible.'};$('chatModeInfo').textContent=hints[$('chatMode').value];};
+  const initialPingRounds=String(Math.max(2,Math.min(5,Number(localStorage.getItem(PING_ROUNDS_KEY))||4)));
+  $('chatPingRounds').value=initialPingRounds;$('pingRounds').value=initialPingRounds;
+  $('chatPingRoundsWrap').classList.toggle('hidden',$('chatMode').value!=='pingpong');
+  const syncPingRounds=value=>{const normalized=String(Math.max(2,Math.min(5,Number(value)||4)));localStorage.setItem(PING_ROUNDS_KEY,normalized);$('chatPingRounds').value=normalized;$('pingRounds').value=normalized;};
+  $('chatPingRounds').onchange=()=>syncPingRounds($('chatPingRounds').value);
+  $('pingRounds').onchange=()=>syncPingRounds($('pingRounds').value);
+  $('chatMode').onchange=()=>{const mode=$('chatMode').value;const hints={chat:'Elunea sélectionne un fournisseur gratuit disponible.',team:'Jusqu’à cinq spécialistes contribuent en parallèle, puis une synthèse est préparée.',pingpong:'Choisissez le nombre de prises de parole ci-dessous. Le débat est limité à cinq tours pour maîtriser les quotas gratuits.',analysis:'Une réponse structurée est demandée au moteur disponible.'};$('chatModeInfo').textContent=hints[mode];$('chatPingRoundsWrap').classList.toggle('hidden',mode!=='pingpong');};
   $('sendMessage').onclick=sendChat;$('chatInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}});$('chatInput').addEventListener('input',event=>{event.target.style.height='auto';event.target.style.height=Math.min(event.target.scrollHeight,160)+'px';});
   $('chatMessages').addEventListener('click',event=>{const button=event.target.closest('[data-prompt]');if(button){$('chatInput').value=button.dataset.prompt;$('chatInput').focus();}});
   $('attachTextBtn').onclick=()=>$('chatFileInput').click();$('chatFileInput').onchange=async event=>{for(const file of [...event.target.files]){if(file.size>500000){toast(`${file.name} dépasse 500 Ko et n’est pas joint au contexte.`);continue;}attachments.push({name:file.name,content:await file.text()});} $('attachedFiles').textContent=attachments.length?attachments.map(file=>file.name).join(' · '):'';event.target.value='';};
