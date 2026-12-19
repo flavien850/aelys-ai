@@ -1,7 +1,8 @@
 {
+  "id": "./",
   "name": "Elunea — Studio multi-IA",
   "short_name": "Elunea",
-  "description": "Espace de travail multi-IA et de création",
+  "description": "Espace de travail multi-IA, collaboration et création",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -9,6 +10,7 @@
   "background_color": "#090b16",
   "theme_color": "#090b16",
   "icons": [
-    {"src":"./elunea-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {"src":"./elunea-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./elunea-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
   ]
 }

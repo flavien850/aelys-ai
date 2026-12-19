@@ -4,22 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090b16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Elunea">
   <meta name="description" content="Elunea — espace de travail multi-IA, collaboration et création.">
-  <meta name="elunea-build" content="v8-multimodel-free-first">
+  <meta name="elunea-build" content="v9-multimodel-free-first-icon-refresh">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./elunea-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./elunea-v8.css">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="./elunea-mark.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./elunea-v9.css">
   <title>Elunea — Studio multi-IA</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script defer src="./elunea-v8.js"></script>
+  <script defer src="./elunea-v9.js"></script>
 </head>
 <body>
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="#home" aria-label="Elunea accueil">
-      <span class="brand-mark">e</span><span><b>ELUNEA</b><small>atelier multi-intelligences</small></span>
+      <span class="brand-mark"><img src="./elunea-icon-192.png" alt=""></span><span><b>ELUNEA</b><small>atelier multi-intelligences</small></span>
     </a>
     <button class="new-chat" id="newChatBtn"><span>＋</span> Nouvelle conversation</button>
     <nav class="main-nav" aria-label="Navigation principale">
@@ -49,7 +54,7 @@
     <section class="screen active" id="screen-home">
       <div class="hero-panel">
         <div class="hero-copy"><span class="eyebrow">VOTRE CENTRE DE CRÉATION</span><h1>Les intelligences<br><em>travaillent ensemble.</em></h1><p>Une demande, plusieurs expertises, un résultat coordonné. Elunea choisit les moteurs disponibles et respecte leurs limites gratuites.</p><div class="hero-actions"><button class="btn primary" data-go="chat">Démarrer une conversation <span>→</span></button><button class="btn secondary" data-go="team">Lancer une équipe</button></div></div>
-        <div class="orbital-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><div class="core">e</div><span class="orbit-node node-a">N</span><span class="orbit-node node-b">P</span><span class="orbit-node node-c">F</span><span class="orbit-node node-d">M</span></div>
+        <div class="orbital-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><div class="core"><img src="./elunea-icon-192.png" alt=""></div><span class="orbit-node node-a">N</span><span class="orbit-node node-b">P</span><span class="orbit-node node-c">F</span><span class="orbit-node node-d">M</span></div>
       </div>
       <div class="section-heading"><div><span class="eyebrow">PANNEAU DE CONTRÔLE</span><h2>Votre espace Elunea</h2></div><span class="subtle" id="lastSync">Données locales en attente de connexion</span></div>
       <div class="metric-grid">
@@ -69,7 +74,7 @@
       <div class="chat-layout">
         <div class="chat-head"><div><span class="eyebrow">CONVERSATION</span><h2 id="chatTitle">Nouvelle conversation</h2></div><div class="chat-head-actions"><select id="chatMode" class="select-control" aria-label="Mode de conversation"><option value="chat">Solo intelligent</option><option value="team">Équipe multi-IA</option><option value="pingpong">Ping-pong entre IA</option><option value="analysis">Analyse structurée</option></select><button class="icon-btn" id="renameConversation" title="Renommer la conversation">✎</button><button class="icon-btn" id="exportConversation" title="Exporter la conversation">⇩</button></div></div>
         <div id="chatModeInfo" class="mode-hint">Elunea sélectionne un fournisseur gratuit disponible.</div>
-        <div id="chatMessages" class="chat-messages"><div class="welcome-card"><div class="welcome-symbol">e</div><h3>Bonjour, que créons-nous ?</h3><p>Posez une question, importez un fichier texte ou demandez à plusieurs modèles de collaborer.</p><div class="suggestion-row"><button data-prompt="Analyse cette idée et propose un plan concret.">Analyser une idée</button><button data-prompt="Aide-moi à concevoir un projet complet.">Concevoir un projet</button><button data-prompt="Compare plusieurs solutions et critique-les.">Comparer des solutions</button></div></div></div>
+        <div id="chatMessages" class="chat-messages"><div class="welcome-card"><div class="welcome-symbol"><img src="./elunea-icon-192.png" alt=""></div><h3>Bonjour, que créons-nous ?</h3><p>Posez une question, importez un fichier texte ou demandez à plusieurs modèles de collaborer.</p><div class="suggestion-row"><button data-prompt="Analyse cette idée et propose un plan concret.">Analyser une idée</button><button data-prompt="Aide-moi à concevoir un projet complet.">Concevoir un projet</button><button data-prompt="Compare plusieurs solutions et critique-les.">Comparer des solutions</button></div></div></div>
         <div class="composer-wrap"><div id="attachedFiles" class="attached-files"></div><div class="composer"><textarea id="chatInput" rows="1" placeholder="Écrivez à Elunea… (Entrée pour envoyer, Maj+Entrée pour une ligne)" aria-label="Message"></textarea><div class="composer-tools"><div><button class="tool-btn" id="attachTextBtn">＋ Joindre un fichier texte</button><span class="composer-note" id="chatStatus">Les clés API restent dans Supabase.</span></div><button class="send-btn" id="sendMessage">↑</button></div></div><input id="chatFileInput" type="file" multiple hidden accept=".txt,.md,.csv,.json,.html,.css,.js,.ts,.py,.xml,.svg,.sql"></div>
       </div>
     </section>
